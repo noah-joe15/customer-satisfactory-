@@ -7,6 +7,9 @@
 <link rel="icon" type="image/png" href="tantrade-logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
 :root {
   --blue: #0057a8; --blue-dark: #003c71; --green: #00854a; 
@@ -94,6 +97,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
 /* Action Bar */
 .cc-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
 .cc-actions h3 { color: var(--blue-dark); font-size: 16px; }
+.cc-actions-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .btn-primary {
   background: linear-gradient(135deg, #00693b, #00854a); color: #fff; border: none; border-radius: 10px;
   padding: 10px 20px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
@@ -101,6 +105,27 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
 }
 .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,133,74,0.35); }
 .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* Report Controls */
+.report-controls {
+  background: rgba(255,255,255,0.85); border: 1px solid rgba(28,37,48,0.1); border-radius: 16px;
+  padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  box-shadow: 0 4px 16px rgba(28,37,48,0.04);
+}
+.report-controls label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.report-controls select {
+  padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px;
+  font-family: inherit; background: #fff; color: var(--ink); outline: none; cursor: pointer;
+}
+.report-controls select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,87,168,0.08); }
+.btn-report {
+  background: linear-gradient(135deg, #0057a8, #003c71); color: #fff; border: none; border-radius: 10px;
+  padding: 10px 20px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
+  box-shadow: 0 4px 12px rgba(0,87,168,0.25); display: flex; align-items: center; gap: 6px;
+}
+.btn-report:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,87,168,0.35); }
+.btn-report:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-report svg { width: 16px; height: 16px; }
 
 /* Form Container */
 .cc-form-container {
@@ -137,9 +162,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
 .btn-delete:hover { opacity: 0.7; }
 
 /* Loading state */
-.loading-overlay {
-  text-align: center; padding: 40px; color: var(--muted); font-size: 14px;
-}
+.loading-overlay { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
 
 /* Mobile Polish */
 @media(max-width: 640px) {
@@ -149,6 +172,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
   .form-actions { flex-direction: column-reverse; }
   .btn-primary, .btn-cancel { width: 100%; text-align: center; }
   .cc-kpi-value { font-size: 22px; }
+  .report-controls { flex-direction: column; align-items: stretch; }
+  .report-controls select, .btn-report { width: 100%; }
+  .cc-actions { flex-direction: column; align-items: stretch; }
+  .cc-actions-right { width: 100%; justify-content: stretch; }
+  .cc-actions-right button { flex: 1; }
 }
 </style>
 </head>
@@ -245,7 +273,31 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
   <!-- Action Bar -->
   <div class="cc-actions">
     <h3>Call Log Register</h3>
-    <button class="btn-primary" onclick="toggleForm()">+ Log New Call</button>
+    <div class="cc-actions-right">
+      <button class="btn-primary" onclick="toggleForm()">+ Log New Call</button>
+    </div>
+  </div>
+
+  <!-- REPORT GENERATION CONTROLS -->
+  <div class="report-controls">
+    <label for="reportTimeframe">Period:</label>
+    <select id="reportTimeframe">
+      <option value="daily">Daily (Today)</option>
+      <option value="weekly" selected>Weekly (Last 7 Days)</option>
+      <option value="monthly">Monthly (Last 30 Days)</option>
+      <option value="all">All Time</option>
+    </select>
+
+    <label for="reportFormat">Format:</label>
+    <select id="reportFormat">
+      <option value="pdf">PDF Document</option>
+      <option value="excel">Excel Spreadsheet</option>
+    </select>
+
+    <button class="btn-report" id="btnGenerateReport" onclick="generateReport()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Generate Report
+    </button>
   </div>
 
   <!-- Add Call Form -->
@@ -406,7 +458,7 @@ async function saveCall(e) {
   } else {
     document.getElementById('logForm').reset();
     toggleForm();
-    await loadCalls(); // Reload from DB to get the new row with its real ID
+    await loadCalls();
   }
 
   btn.textContent = originalText;
@@ -429,6 +481,277 @@ function copyCode(code) {
   navigator.clipboard.writeText(code).then(() => alert('Code ' + code + ' copied to clipboard!'));
 }
 
+// ===== TIMEFRAME FILTERING =====
+function filterByTimeframe(timeframe) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  
+  if (timeframe === 'daily') {
+    return calls.filter(c => new Date(c.created_at) >= today);
+  } else if (timeframe === 'weekly') {
+    const weekAgo = new Date(today);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return calls.filter(c => new Date(c.created_at) >= weekAgo);
+  } else if (timeframe === 'monthly') {
+    const monthAgo = new Date(today);
+    monthAgo.setDate(monthAgo.getDate() - 30);
+    return calls.filter(c => new Date(c.created_at) >= monthAgo);
+  }
+  return calls; // 'all'
+}
+
+// ===== REPORT GENERATION =====
+async function generateReport() {
+  const timeframe = document.getElementById('reportTimeframe').value;
+  const format = document.getElementById('reportFormat').value;
+  const btn = document.getElementById('btnGenerateReport');
+  
+  const filteredCalls = filterByTimeframe(timeframe);
+  
+  if (filteredCalls.length === 0) {
+    alert('No call records found for the selected period. Please choose a different timeframe.');
+    return;
+  }
+
+  btn.textContent = 'Generating...';
+  btn.disabled = true;
+
+  try {
+    if (format === 'pdf') {
+      await generatePDFReport(filteredCalls, timeframe);
+    } else {
+      generateExcelReport(filteredCalls, timeframe);
+    }
+  } catch (err) {
+    console.error('Report generation error:', err);
+    alert('Failed to generate report: ' + err.message);
+  } finally {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> Generate Report';
+    btn.disabled = false;
+  }
+}
+
+function getTimeframeLabel(tf) {
+  const labels = { daily: 'Daily Report (Today)', weekly: 'Weekly Report (Last 7 Days)', monthly: 'Monthly Report (Last 30 Days)', all: 'All-Time Report' };
+  return labels[tf] || 'Report';
+}
+
+// ===== PDF REPORT =====
+async function generatePDFReport(data, timeframe) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape', 'mm', 'a4');
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 14;
+
+  const total = data.length;
+  const solved = data.filter(c => c.status === 'Limetatuliwa').length;
+  const pending = data.filter(c => c.status === 'Linafanyiwa kazi').length;
+  const males = data.filter(c => c.gender === 'Male').length;
+  const females = data.filter(c => c.gender === 'Female').length;
+
+  // --- HEADER ---
+  doc.setFillColor(0, 60, 113);
+  doc.rect(0, 0, pageWidth, 32, 'F');
+  doc.setFillColor(0, 133, 74);
+  doc.rect(0, 32, pageWidth, 2, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.text('TANTRADE', pageWidth / 2, 14, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('Tanzania Trade Development Authority', pageWidth / 2, 20, { align: 'center' });
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CALL CENTER CUSTOMER SERVICE REPORT', pageWidth / 2, 28, { align: 'center' });
+
+  // --- REPORT INFO ---
+  doc.setTextColor(92, 107, 122);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  const now = new Date();
+  doc.text(`Generated: ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} at ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`, margin, 40);
+  doc.text(`Period: ${getTimeframeLabel(timeframe)}`, pageWidth - margin, 40, { align: 'right' });
+
+  // --- SUMMARY STATS ---
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(0, 60, 113);
+  doc.text('Summary Statistics', margin, 50);
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(16, 24, 38);
+
+  const statsY = 56;
+  doc.text(`Total Calls Logged: ${total}`, margin, statsY);
+  doc.text(`Cases Solved: ${solved}`, margin + 70, statsY);
+  doc.text(`Pending / In Progress: ${pending}`, margin + 130, statsY);
+  doc.text(`Male Customers: ${males} (${total ? Math.round((males/total)*100) : 0}%)`, margin, statsY + 6);
+  doc.text(`Female Customers: ${females} (${total ? Math.round((females/total)*100) : 0}%)`, margin + 70, statsY + 6);
+  doc.text(`Unique Customers: ${new Set(data.map(c => (c.customer_phone||'').replace(/\s+/g,''))).size}`, margin + 130, statsY + 6);
+
+  // --- CATEGORY BREAKDOWN ---
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(0, 60, 113);
+  doc.text('Issue Category Breakdown', margin, statsY + 18);
+
+  const categoryCounts = {};
+  data.forEach(c => { categoryCounts[c.category] = (categoryCounts[c.category] || 0) + 1; });
+  const sortedCategories = Object.entries(categoryCounts).sort((a,b) => b[1] - a[1]);
+
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(16, 24, 38);
+  let catY = statsY + 24;
+  sortedCategories.forEach(([cat, count]) => {
+    if (catY > pageHeight - 15) return;
+    doc.text(`• ${cat}: ${count} call${count>1?'s':''} (${Math.round((count/total)*100)}%)`, margin, catY);
+    catY += 5;
+  });
+
+  // --- FULL DATA TABLE ---
+  doc.addPage();
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(0, 60, 113);
+  doc.text('Complete Call Log Records', margin, 20);
+
+  const tableData = data.map((c, i) => [
+    i + 1,
+    c.ticket_code || '-',
+    new Date(c.created_at).toLocaleDateString('en-GB'),
+    c.customer_name || '-',
+    c.gender || '-',
+    c.customer_phone || '-',
+    c.category || '-',
+    c.description || '-',
+    c.action_taken || '-',
+    c.escalated_to || '-',
+    c.status || '-'
+  ]);
+
+  doc.autoTable({
+    startY: 26,
+    margin: { left: margin, right: margin },
+    head: [['No.', 'Code', 'Date', 'Customer', 'Gender', 'Phone', 'Category', 'Description', 'Action Taken', 'Escalated To', 'Status']],
+    body: tableData,
+    styles: { font: 'helvetica', fontSize: 7, cellPadding: 2.5, overflow: 'linebreak' },
+    headStyles: { fillColor: [0, 87, 168], textColor: 255, fontStyle: 'bold', fontSize: 7 },
+    columnStyles: {
+      0: { cellWidth: 10 },
+      1: { cellWidth: 22 },
+      2: { cellWidth: 22 },
+      3: { cellWidth: 30 },
+      4: { cellWidth: 15 },
+      5: { cellWidth: 25 },
+      6: { cellWidth: 28 },
+      7: { cellWidth: 55 },
+      8: { cellWidth: 55 },
+      9: { cellWidth: 30 },
+      10: { cellWidth: 25 }
+    },
+    didParseCell: function(data) {
+      if (data.section === 'body' && data.column.index === 10) {
+        if (data.cell.raw === 'Limetatuliwa') {
+          data.cell.styles.textColor = [0, 133, 74];
+          data.cell.styles.fontStyle = 'bold';
+        } else if (data.cell.raw === 'Linafanyiwa kazi') {
+          data.cell.styles.textColor = [214, 69, 69];
+          data.cell.styles.fontStyle = 'bold';
+        }
+      }
+    },
+    alternateRowStyles: { fillColor: [245, 248, 252] }
+  });
+
+  // --- FOOTER ON ALL PAGES ---
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(0, 133, 74);
+    doc.setLineWidth(0.4);
+    doc.line(margin, pageHeight - 8, pageWidth - margin, pageHeight - 8);
+    doc.setFontSize(8);
+    doc.setTextColor(120, 130, 145);
+    doc.setFont('helvetica', 'normal');
+    doc.text('TANTRADE Call Center Report', margin, pageHeight - 4);
+    doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, pageHeight - 4, { align: 'right' });
+  }
+
+  const dateStr = now.toISOString().slice(0, 10);
+  doc.save(`TANTRADE_CallCenter_Report_${timeframe}_${dateStr}.pdf`);
+}
+
+// ===== EXCEL REPORT =====
+function generateExcelReport(data, timeframe) {
+  const wb = XLSX.utils.book_new();
+
+  // --- SUMMARY SHEET ---
+  const total = data.length;
+  const solved = data.filter(c => c.status === 'Limetatuliwa').length;
+  const pending = data.filter(c => c.status === 'Linafanyiwa kazi').length;
+  const males = data.filter(c => c.gender === 'Male').length;
+  const females = data.filter(c => c.gender === 'Female').length;
+  const uniquePhones = new Set(data.map(c => (c.customer_phone || '').replace(/\s+/g, ''))).size;
+
+  const categoryCounts = {};
+  data.forEach(c => { categoryCounts[c.category] = (categoryCounts[c.category] || 0) + 1; });
+
+  const summaryData = [
+    ['TANTRADE CALL CENTER REPORT'],
+    [`Period: ${getTimeframeLabel(timeframe)}`],
+    [`Generated: ${new Date().toLocaleString('en-GB')}`],
+    [],
+    ['SUMMARY STATISTICS'],
+    ['Metric', 'Value'],
+    ['Total Calls Logged', total],
+    ['Cases Solved (Limetatuliwa)', solved],
+    ['Pending / In Progress (Linafanyiwa kazi)', pending],
+    ['Male Customers', `${males} (${total ? Math.round((males/total)*100) : 0}%)`],
+    ['Female Customers', `${females} (${total ? Math.round((females/total)*100) : 0}%)`],
+    ['Unique Customers (by Phone)', uniquePhones],
+    [],
+    ['ISSUE CATEGORY BREAKDOWN'],
+    ['Category', 'Count', 'Percentage'],
+    ...Object.entries(categoryCounts).sort((a,b) => b[1]-a[1]).map(([cat, count]) => [cat, count, `${Math.round((count/total)*100)}%`])
+  ];
+
+  const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+  wsSummary['!cols'] = [{ wch: 40 }, { wch: 20 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+
+  // --- FULL DATA SHEET ---
+  const header = ['No.', 'Ticket Code', 'Date', 'Time', 'Customer Name', 'Gender', 'Phone Number', 'Category', 'Issue Description', 'Action Taken', 'Escalated To', 'Status'];
+  const body = data.map((c, i) => [
+    i + 1,
+    c.ticket_code || '-',
+    new Date(c.created_at).toLocaleDateString('en-GB'),
+    new Date(c.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    c.customer_name || '-',
+    c.gender || '-',
+    c.customer_phone || '-',
+    c.category || '-',
+    c.description || '-',
+    c.action_taken || '-',
+    c.escalated_to || '-',
+    c.status || '-'
+  ]);
+
+  const wsData = XLSX.utils.aoa_to_sheet([header, ...body]);
+  wsData['!cols'] = [
+    { wch: 5 }, { wch: 14 }, { wch: 12 }, { wch: 10 }, { wch: 25 },
+    { wch: 10 }, { wch: 18 }, { wch: 25 }, { wch: 50 }, { wch: 50 }, { wch: 25 }, { wch: 18 }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsData, 'Call Records');
+
+  const dateStr = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `TANTRADE_CallCenter_Report_${timeframe}_${dateStr}.xlsx`);
+}
+
 // ===== RENDERING & STATISTICS =====
 function renderAll() {
   renderTable();
@@ -441,17 +764,14 @@ function renderKPIs() {
   const solved = calls.filter(c => c.status === 'Limetatuliwa').length;
   const pending = calls.filter(c => c.status === 'Linafanyiwa kazi').length;
   
-  // Unique customers based on phone number
   const uniquePhones = new Set(calls.map(c => (c.customer_phone || '').replace(/\s+/g, '')));
   const uniqueCustomers = uniquePhones.size;
 
-  // NBS Gender Stats
   const males = calls.filter(c => c.gender === 'Male').length;
   const females = calls.filter(c => c.gender === 'Female').length;
   const malePct = total ? Math.round((males / total) * 100) : 0;
   const femalePct = total ? Math.round((females / total) * 100) : 0;
 
-  // Update DOM
   document.getElementById('kpiTotal').textContent = total;
   document.getElementById('kpiSolved').textContent = solved;
   document.getElementById('kpiPending').textContent = pending;
