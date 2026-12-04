@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TANTRADE - Call Center Register</title>
+<link rel="icon" type="image/png" href="tantrade-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #0057a8; --blue-dark: #003c71; --green: #00854a; 
+  --ink: #101826; --muted: #5c6b7a; --border: #e3eaf3; 
+  --danger: #d64545; --bg: linear-gradient(180deg, #faf7ef, #f3eee1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100vh; color: var(--ink); }
+
+/* Header */
+.cc-header {
+  position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 18px; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(28,37,48,0.1);
+}
+.cc-brand { display: flex; gap: 10px; align-items: center; }
+.cc-logo { width: 46px; height: 36px; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
+.cc-brand b { color: var(--blue-dark); font-size: 15px; letter-spacing: 1px; }
+.cc-brand span { color: var(--muted); font-size: 11px; display: block; }
+.btn-back {
+  text-decoration: none; color: var(--blue-dark); padding: 8px 16px; font-weight: 700; font-size: 12px;
+  background: rgba(0,60,113,0.08); border-radius: 999px; border: 1px solid rgba(0,60,113,0.15); transition: 0.2s;
+}
+.btn-back:hover { background: rgba(0,60,113,0.15); }
+
+/* Main Layout */
+.cc-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 60px; }
+
+/* Summary Banner */
+.cc-summary {
+  background: rgba(255,255,255,0.85); border: 1px solid rgba(28,37,48,0.1); border-radius: 16px;
+  padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(28,37,48,0.06);
+}
+.cc-summary h2 { color: var(--blue-dark); font-size: 18px; margin-bottom: 8px; }
+.cc-summary p { color: var(--ink); font-size: 14px; line-height: 1.6; }
+.cc-summary b { color: var(--blue); }
+
+/* Action Bar */
+.cc-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.cc-actions h3 { color: var(--blue-dark); font-size: 16px; }
+.btn-primary {
+  background: linear-gradient(135deg, #00693b, #00854a); color: #fff; border: none; border-radius: 10px;
+  padding: 10px 20px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
+  box-shadow: 0 4px 12px rgba(0,133,74,0.25);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,133,74,0.35); }
+
+/* Form Container */
+.cc-form-container {
+  background: rgba(255,255,255,0.9); border: 1px solid rgba(28,37,48,0.1); border-radius: 16px;
+  padding: 24px; margin-bottom: 20px; display: none; box-shadow: 0 8px 24px rgba(28,37,48,0.08);
+}
+.cc-form-container.active { display: block; }
+.cc-form-container h3 { color: var(--blue-dark); margin-bottom: 16px; font-size: 16px; }
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media(min-width: 768px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit;
+  background: #fff; color: var(--ink); outline: none; transition: 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,87,168,0.08); }
+.form-group textarea { min-height: 80px; resize: vertical; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end; }
+.btn-cancel { background: #eef3f9; color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 10px 20px; font-weight: 700; cursor: pointer; }
+
+/* Table */
+.cc-table-wrap { overflow-x: auto; background: #fff; border-radius: 16px; border: 1px solid rgba(28,37,48,0.1); box-shadow: 0 8px 24px rgba(28,37,48,0.06); }
+.cc-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 900px; }
+.cc-table th, .cc-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.cc-table th { background: rgba(0,87,168,0.08); color: var(--blue-dark); text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; font-weight: 700; }
+.cc-table td { color: var(--ink); vertical-align: top; }
+.status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.status-resolved { background: rgba(0,133,74,0.1); color: var(--green); }
+.status-pending { background: rgba(214,69,69,0.1); color: var(--danger); }
+.code-copy { cursor: pointer; color: var(--blue); font-weight: 700; text-decoration: underline; }
+.btn-delete { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 16px; padding: 4px; }
+.btn-delete:hover { opacity: 0.7; }
+
+/* Mobile Polish */
+@media(max-width: 640px) {
+  .cc-main { padding: 16px 12px 40px; }
+  .cc-summary { padding: 16px; }
+  .cc-form-container { padding: 16px; }
+  .form-actions { flex-direction: column-reverse; }
+  .btn-primary, .btn-cancel { width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<header class="cc-header">
+  <div class="cc-brand">
+    <img src="tantrade-logo.png" alt="TANTRADE" class="cc-logo">
+    <div>
+      <b>TANTRADE</b>
+      <span>Call Center Register</span>
+    </div>
+  </div>
+  <a href="admin.html" class="btn-back">Back to Dashboard</a>
+</header>
+
+<main class="cc-main">
+
+  <!-- Summary Banner -->
+  <div class="cc-summary">
+    <h2 id="summaryTitle">TANTRADE - CALL CENTER CUSTOMER SERVICE REGISTER</h2>
+    <p id="summaryText">Loading data...</p>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="cc-actions">
+    <h3>Call Log Register</h3>
+    <button class="btn-primary" onclick="toggleForm()">+ Log New Call</button>
+  </div>
+
+  <!-- Add Call Form -->
+  <div class="cc-form-container" id="callForm">
+    <h3>Record New Customer Call</h3>
+    <form id="logForm" onsubmit="saveCall(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Jina la Mteja (Customer Name)</label>
+          <input type="text" id="fName" required>
+        </div>
+        <div class="form-group">
+          <label>Namba ya Simu (Phone Number)</label>
+          <input type="tel" id="fPhone" required>
+        </div>
+        <div class="form-group">
+          <label>Aina ya Hoja (Issue Category)</label>
+          <select id="fCategory" required>
+            <option value="">-- Select Category --</option>
+            <option value="Kuongea na DG">Kuongea na DG</option>
+            <option value="Mfumo/IT Issues (SAMS/ITMIS)">Mfumo/IT Issues (SAMS/ITMIS)</option>
+            <option value="Kutafuta Soko (Trade Portal)">Kutafuta Soko (Trade Portal)</option>
+            <option value="Maonesho/Banda (Sabasaba/Exhibitions)">Maonesho/Banda (Sabasaba/Exhibitions)</option>
+            <option value="Kibali/Permits">Kibali/Permits</option>
+            <option value="Uhamisho/Vacancy Request">Uhamisho/Vacancy Request</option>
+            <option value="Kongamano (UAE Dubai)">Kongamano (UAE Dubai)</option>
+            <option value="Malipo/Control Number">Malipo/Control Number</option>
+            <option value="Nyinginezo (Other)">Nyinginezo (Other)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Escalated To (Assigned To)</label>
+          <input type="text" id="fEscalated" placeholder="e.g., Afisa Biashara - Taufiq" required>
+        </div>
+        <div class="form-group">
+          <label>Hali (Status)</label>
+          <select id="fStatus" required>
+            <option value="Limetatuliwa">Limetatuliwa (Resolved)</option>
+            <option value="Linafanyiwa kazi">Linafanyiwa kazi (In Progress)</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Maelezo ya Hoja (Issue Description)</label>
+          <textarea id="fDesc" required></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label>Hatua/Zoezi Lililochukuliwa (Action Taken)</label>
+          <textarea id="fAction" required></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="toggleForm()">Cancel</button>
+        <button type="submit" class="btn-primary">Generate Code & Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Data Table -->
+  <div class="cc-table-wrap">
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;">Na.</th>
+          <th style="width: 110px;">Ticket Code</th>
+          <th style="width: 90px;">Tarehe/Muda</th>
+          <th style="width: 140px;">Jina la Mteja</th>
+          <th style="width: 110px;">Namba ya Simu</th>
+          <th style="width: 130px;">Aina ya Hoja</th>
+          <th>Maelezo ya Hoja</th>
+          <th>Hatua Zilichukuliwa</th>
+          <th style="width: 120px;">Escalated To</th>
+          <th style="width: 100px;">Hali</th>
+          <th style="width: 40px;"></th>
+        </tr>
+      </thead>
+      <tbody id="callTableBody">
+        <!-- Rows injected by JS -->
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<script>
+// ===== DYNAMIC CODE GENERATOR =====
+function generateTicketCode() {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const numbers = '0123456789';
+  let code = '';
+  for (let i = 0; i < 5; i++) code += letters.charAt(Math.floor(Math.random() * letters.length));
+  for (let i = 0; i < 6; i++) code += numbers.charAt(Math.floor(Math.random() * numbers.length));
+  return code;
+}
+
+// ===== DATA MANAGEMENT (LocalStorage for now) =====
+let calls = JSON.parse(localStorage.getItem('tantrade_calls') || '[]');
+
+function toggleForm() {
+  const form = document.getElementById('callForm');
+  form.classList.toggle('active');
+  if(form.classList.contains('active')) {
+    document.getElementById('fName').focus();
+  }
+}
+
+function saveCall(e) {
+  e.preventDefault();
+  
+  const now = new Date();
+  const newCall = {
+    id: Date.now(),
+    code: generateTicketCode(),
+    date: now.toLocaleDateString('en-GB'),
+    time: now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    name: document.getElementById('fName').value.trim(),
+    phone: document.getElementById('fPhone').value.trim(),
+    category: document.getElementById('fCategory').value,
+    description: document.getElementById('fDesc').value.trim(),
+    action: document.getElementById('fAction').value.trim(),
+    escalated: document.getElementById('fEscalated').value.trim(),
+    status: document.getElementById('fStatus').value
+  };
+
+  calls.unshift(newCall); // Add to top
+  localStorage.setItem('tantrade_calls', JSON.stringify(calls));
+  
+  document.getElementById('logForm').reset();
+  toggleForm();
+  renderTable();
+  updateSummary();
+}
+
+function deleteCall(id) {
+  if(confirm('Are you sure you want to delete this call record?')) {
+    calls = calls.filter(c => c.id !== id);
+    localStorage.setItem('tantrade_calls', JSON.stringify(calls));
+    renderTable();
+    updateSummary();
+  }
+}
+
+function copyCode(code) {
+  navigator.clipboard.writeText(code).then(() => {
+    alert('Code ' + code + ' copied to clipboard!');
+  });
+}
+
+// ===== RENDERING =====
+function renderTable() {
+  const tbody = document.getElementById('callTableBody');
+  if (calls.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 30px; color: var(--muted);">No calls recorded yet. Click "Log New Call" to begin.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = calls.map((c, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td><span class="code-copy" onclick="copyCode('${c.code}')" title="Click to copy">${c.code}</span></td>
+      <td>${c.date}<br><small style="color:var(--muted)">${c.time}</small></td>
+      <td>${esc(c.name)}</td>
+      <td>${esc(c.phone)}</td>
+      <td>${esc(c.category)}</td>
+      <td>${esc(c.description)}</td>
+      <td>${esc(c.action)}</td>
+      <td>${esc(c.escalated)}</td>
+      <td><span class="status-badge ${c.status === 'Limetatuliwa' ? 'status-resolved' : 'status-pending'}">${c.status}</span></td>
+      <td><button class="btn-delete" onclick="deleteCall(${c.id})" title="Delete">&times;</button></td>
+    </tr>
+  `).join('');
+}
+
+function updateSummary() {
+  const now = new Date();
+  const month = now.toLocaleString('en-GB', { month: 'long' }).toUpperCase();
+  const year = now.getFullYear();
+  
+  const total = calls.length;
+  const resolved = calls.filter(c => c.status === 'Limetatuliwa').length;
+  const pending = calls.filter(c => c.status === 'Linafanyiwa kazi').length;
+
+  document.getElementById('summaryTitle').textContent = `TANTRADE - CALL CENTER CUSTOMER SERVICE REGISTER | Mwezi: ${month} ${year}`;
+  document.getElementById('summaryText').innerHTML = `
+    Nimepokea na kurekodi Simu na maulizo ya Wateja <b>${total}</b>, 
+    Maulizo yaliyotatuliwa ni <b>${resolved}</b> na yanayoendelea kufanyiwa kazi ni <b>${pending}</b>.
+  `;
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// Initialize
+renderTable();
+updateSummary();
+</script>
+</body>
+</html>
