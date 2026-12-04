@@ -28,12 +28,10 @@ const ICONS = {
 };
 
 // ===== SMART DATA EXTRACTOR (Handles paused DB constraint) =====
-// Checks direct column first, then intelligently parses the 'comment' field for Q10-Q12
 function getQValue(r, qNum) {
   if (r['q' + qNum] !== null && r['q' + qNum] !== undefined) {
     return r['q' + qNum];
   }
-  // Fallback: Parse from comment string (e.g., "Q10: 2\nQ11: 0\nQ12: Great service")
   if (r.comment && typeof r.comment === 'string') {
     const match = r.comment.match(new RegExp(`Q${qNum}:\\s*(\\d+)`));
     if (match) return parseInt(match[1], 10);
@@ -244,14 +242,13 @@ function pct(n,d){ return d?Math.round(n/d*100):0; }
 
 function qStats(q){
   var ans = rows.map(function(r){ return getQValue(r, q.replace('q','')); }).filter(function(v){ return v!==null && v!==undefined; });
-  // Index 0 and 1 are always the top 2 positive answers (Top-2-Box)
   var pos = ans.filter(function(v){ return v===0 || v===1; }).length;
-  var neg = ans.filter(function(v){ return v===3 || v===4; }).length; // Bottom-2-Box
+  var neg = ans.filter(function(v){ return v===3 || v===4; }).length;
   return { 
     answered: ans.length, 
     rate: pct(ans.length, rows.length), 
-    t2b: pct(pos, ans.length), // Top-2-Box %
-    b2b: pct(neg, ans.length), // Bottom-2-Box %
+    t2b: pct(pos, ans.length),
+    b2b: pct(neg, ans.length),
     sat: pct(pos, ans.length) 
   };
 }
@@ -516,7 +513,6 @@ async function generateReportPDF(){
   var pageHeight = doc.internal.pageSize.getHeight();
   var margin = 14;
 
-  // --- COVER PAGE ---
   var stripH = 30, bandY = stripH, bandH = 20, stripeY = bandY + bandH;
   if(logo){
     var lh = 18, lw = lh * logo.ratio;
@@ -543,7 +539,6 @@ async function generateReportPDF(){
   doc.setTextColor(92, 107, 122); doc.setFontSize(11); doc.setFont('helvetica', 'bold');
   doc.text(`Total Responses: ${rows.length}  |  Overall Top-2-Box Score: ${analysis.avgT2B}%`, pageWidth / 2, stripeY + 14, { align: 'center' });
 
-  // --- PAGE 2: EXECUTIVE SUMMARY ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('1. Executive Summary & Key Findings', margin, 20);
@@ -577,7 +572,6 @@ async function generateReportPDF(){
     yPos += (lines.length * 5) + 4;
   });
 
-  // --- PAGE 3: SECTION PERFORMANCE MATRIX ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('2. Section-Level Performance Matrix', margin, 20);
@@ -602,7 +596,6 @@ async function generateReportPDF(){
     }
   });
 
-  // --- PAGE 4: STRATEGIC RECOMMENDATIONS ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('3. Data-Driven Strategic Recommendations', margin, 20);
@@ -619,7 +612,6 @@ async function generateReportPDF(){
     recY += (rLines.length * 5) + 12;
   });
 
-  // --- PAGE 5: RAW DATA SAMPLE ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('4. Raw Response Data Sample (First 40)', margin, 20);
@@ -644,7 +636,6 @@ async function generateReportPDF(){
     headStyles: { fillColor: [0, 87, 168], textColor: 255 }
   });
 
-  // --- FOOTER ON ALL PAGES ---
   var pageCount = doc.getNumberOfPages();
   for(var i = 1; i <= pageCount; i++){
     doc.setPage(i);
