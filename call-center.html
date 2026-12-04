@@ -11,6 +11,7 @@
   --blue: #0057a8; --blue-dark: #003c71; --green: #00854a; 
   --ink: #101826; --muted: #5c6b7a; --border: #e3eaf3; 
   --danger: #d64545; --bg: linear-gradient(180deg, #faf7ef, #f3eee1);
+  --amber: #d97706; --purple: #7c3aed;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100vh; color: var(--ink); }
@@ -42,6 +43,52 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
 .cc-summary h2 { color: var(--blue-dark); font-size: 18px; margin-bottom: 8px; }
 .cc-summary p { color: var(--ink); font-size: 14px; line-height: 1.6; }
 .cc-summary b { color: var(--blue); }
+
+/* ===== PREMIUM KPI DASHBOARD ===== */
+.cc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.cc-kpi-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(28, 37, 48, 0.04), inset 0 1px 0 rgba(255,255,255,0.8);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.cc-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(28, 37, 48, 0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.cc-kpi-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.cc-kpi-icon svg { width: 24px; height: 24px; stroke-width: 2; }
+.cc-kpi-content { flex: 1; min-width: 0; }
+.cc-kpi-value { font-size: 26px; font-weight: 800; color: #101826; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.5px; }
+.cc-kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+
+/* Gender Split Specifics */
+.cc-kpi-gender { grid-column: span 1; }
+@media(min-width: 900px) { .cc-kpi-gender { grid-column: span 2; } }
+.gender-bars { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.g-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.g-label { width: 50px; font-weight: 600; color: var(--ink); }
+.g-track { flex: 1; height: 6px; background: rgba(28,37,48,0.06); border-radius: 99px; overflow: hidden; }
+.g-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+.g-fill.male { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.g-fill.female { background: linear-gradient(90deg, #ec4899, #f472b6); }
+.g-val { width: 40px; text-align: right; font-weight: 700; color: var(--ink); }
 
 /* Action Bar */
 .cc-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
@@ -76,7 +123,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
 
 /* Table */
 .cc-table-wrap { overflow-x: auto; background: #fff; border-radius: 16px; border: 1px solid rgba(28,37,48,0.1); box-shadow: 0 8px 24px rgba(28,37,48,0.06); }
-.cc-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 900px; }
+.cc-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 1000px; }
 .cc-table th, .cc-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
 .cc-table th { background: rgba(0,87,168,0.08); color: var(--blue-dark); text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; font-weight: 700; }
 .cc-table td { color: var(--ink); vertical-align: top; }
@@ -94,6 +141,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
   .cc-form-container { padding: 16px; }
   .form-actions { flex-direction: column-reverse; }
   .btn-primary, .btn-cancel { width: 100%; text-align: center; }
+  .cc-kpi-value { font-size: 22px; }
 }
 </style>
 </head>
@@ -118,6 +166,75 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
     <p id="summaryText">Loading data...</p>
   </div>
 
+  <!-- PREMIUM KPI DASHBOARD -->
+  <div class="cc-kpi-grid">
+    <!-- Total Calls -->
+    <div class="cc-kpi-card">
+      <div class="cc-kpi-icon" style="background: rgba(0, 87, 168, 0.1); color: #0057a8;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
+      <div class="cc-kpi-content">
+        <div class="cc-kpi-value" id="kpiTotal">0</div>
+        <div class="cc-kpi-label">Total Calls Logged</div>
+      </div>
+    </div>
+
+    <!-- Cases Solved -->
+    <div class="cc-kpi-card">
+      <div class="cc-kpi-icon" style="background: rgba(0, 133, 74, 0.1); color: #00854a;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="cc-kpi-content">
+        <div class="cc-kpi-value" id="kpiSolved">0</div>
+        <div class="cc-kpi-label">Cases Solved</div>
+      </div>
+    </div>
+
+    <!-- Pending Cases -->
+    <div class="cc-kpi-card">
+      <div class="cc-kpi-icon" style="background: rgba(217, 119, 6, 0.1); color: #d97706;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="cc-kpi-content">
+        <div class="cc-kpi-value" id="kpiPending">0</div>
+        <div class="cc-kpi-label">Pending / In Progress</div>
+      </div>
+    </div>
+
+    <!-- Customers Reached -->
+    <div class="cc-kpi-card">
+      <div class="cc-kpi-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="cc-kpi-content">
+        <div class="cc-kpi-value" id="kpiUnique">0</div>
+        <div class="cc-kpi-label">Unique Customers</div>
+      </div>
+    </div>
+
+    <!-- NBS Gender Split -->
+    <div class="cc-kpi-card cc-kpi-gender">
+      <div class="cc-kpi-icon" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/></svg>
+      </div>
+      <div class="cc-kpi-content">
+        <div class="cc-kpi-label" style="margin-bottom: 8px;">NBS Gender Distribution</div>
+        <div class="gender-bars">
+          <div class="g-row">
+            <span class="g-label">Male</span>
+            <div class="g-track"><div class="g-fill male" id="barMale" style="width: 0%"></div></div>
+            <span class="g-val" id="valMale">0%</span>
+          </div>
+          <div class="g-row">
+            <span class="g-label">Female</span>
+            <div class="g-track"><div class="g-fill female" id="barFemale" style="width: 0%"></div></div>
+            <span class="g-val" id="valFemale">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Action Bar -->
   <div class="cc-actions">
     <h3>Call Log Register</h3>
@@ -138,18 +255,26 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
           <input type="tel" id="fPhone" required>
         </div>
         <div class="form-group">
+          <label>Jinsia (Gender - NBS Standard)</label>
+          <select id="fGender" required>
+            <option value="">-- Select Gender --</option>
+            <option value="Male">Male (Mwanaume)</option>
+            <option value="Female">Female (Mwanamke)</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>Aina ya Hoja (Issue Category)</label>
           <select id="fCategory" required>
             <option value="">-- Select Category --</option>
             <option value="Kuongea na DG">Kuongea na DG</option>
-            <option value="Mfumo/IT Issues (SAMS/ITMIS)">Mfumo/IT Issues (SAMS/ITMIS)</option>
-            <option value="Kutafuta Soko (Trade Portal)">Kutafuta Soko (Trade Portal)</option>
-            <option value="Maonesho/Banda (Sabasaba/Exhibitions)">Maonesho/Banda (Sabasaba/Exhibitions)</option>
+            <option value="Mfumo/IT Issues">Mfumo/IT Issues (SAMS/ITMIS)</option>
+            <option value="Kutafuta Soko">Kutafuta Soko (Trade Portal)</option>
+            <option value="Maonesho/Banda">Maonesho/Banda (Sabasaba/Exhibitions)</option>
             <option value="Kibali/Permits">Kibali/Permits</option>
-            <option value="Uhamisho/Vacancy Request">Uhamisho/Vacancy Request</option>
-            <option value="Kongamano (UAE Dubai)">Kongamano (UAE Dubai)</option>
-            <option value="Malipo/Control Number">Malipo/Control Number</option>
-            <option value="Nyinginezo (Other)">Nyinginezo (Other)</option>
+            <option value="Uhamisho/Vacancy">Uhamisho/Vacancy Request</option>
+            <option value="Kongamano UAE">Kongamano (UAE Dubai)</option>
+            <option value="Malipo/Control No.">Malipo/Control Number</option>
+            <option value="Nyinginezo">Nyinginezo (Other)</option>
           </select>
         </div>
         <div class="form-group">
@@ -187,7 +312,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
           <th style="width: 40px;">Na.</th>
           <th style="width: 110px;">Ticket Code</th>
           <th style="width: 90px;">Tarehe/Muda</th>
-          <th style="width: 140px;">Jina la Mteja</th>
+          <th style="width: 130px;">Jina la Mteja</th>
+          <th style="width: 50px;">Jinsia</th>
           <th style="width: 110px;">Namba ya Simu</th>
           <th style="width: 130px;">Aina ya Hoja</th>
           <th>Maelezo ya Hoja</th>
@@ -216,20 +342,17 @@ function generateTicketCode() {
   return code;
 }
 
-// ===== DATA MANAGEMENT (LocalStorage for now) =====
+// ===== DATA MANAGEMENT (LocalStorage) =====
 let calls = JSON.parse(localStorage.getItem('tantrade_calls') || '[]');
 
 function toggleForm() {
   const form = document.getElementById('callForm');
   form.classList.toggle('active');
-  if(form.classList.contains('active')) {
-    document.getElementById('fName').focus();
-  }
+  if(form.classList.contains('active')) document.getElementById('fName').focus();
 }
 
 function saveCall(e) {
   e.preventDefault();
-  
   const now = new Date();
   const newCall = {
     id: Date.now(),
@@ -238,6 +361,7 @@ function saveCall(e) {
     time: now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
     name: document.getElementById('fName').value.trim(),
     phone: document.getElementById('fPhone').value.trim(),
+    gender: document.getElementById('fGender').value,
     category: document.getElementById('fCategory').value,
     description: document.getElementById('fDesc').value.trim(),
     action: document.getElementById('fAction').value.trim(),
@@ -245,35 +369,64 @@ function saveCall(e) {
     status: document.getElementById('fStatus').value
   };
 
-  calls.unshift(newCall); // Add to top
+  calls.unshift(newCall);
   localStorage.setItem('tantrade_calls', JSON.stringify(calls));
   
   document.getElementById('logForm').reset();
   toggleForm();
-  renderTable();
-  updateSummary();
+  renderAll();
 }
 
 function deleteCall(id) {
   if(confirm('Are you sure you want to delete this call record?')) {
     calls = calls.filter(c => c.id !== id);
     localStorage.setItem('tantrade_calls', JSON.stringify(calls));
-    renderTable();
-    updateSummary();
+    renderAll();
   }
 }
 
 function copyCode(code) {
-  navigator.clipboard.writeText(code).then(() => {
-    alert('Code ' + code + ' copied to clipboard!');
-  });
+  navigator.clipboard.writeText(code).then(() => alert('Code ' + code + ' copied to clipboard!'));
 }
 
-// ===== RENDERING =====
+// ===== RENDERING & STATISTICS =====
+function renderAll() {
+  renderTable();
+  updateSummary();
+  renderKPIs();
+}
+
+function renderKPIs() {
+  const total = calls.length;
+  const solved = calls.filter(c => c.status === 'Limetatuliwa').length;
+  const pending = calls.filter(c => c.status === 'Linafanyiwa kazi').length;
+  
+  // Unique customers based on phone number
+  const uniquePhones = new Set(calls.map(c => c.phone.replace(/\s+/g, '')));
+  const uniqueCustomers = uniquePhones.size;
+
+  // NBS Gender Stats
+  const males = calls.filter(c => c.gender === 'Male').length;
+  const females = calls.filter(c => c.gender === 'Female').length;
+  const malePct = total ? Math.round((males / total) * 100) : 0;
+  const femalePct = total ? Math.round((females / total) * 100) : 0;
+
+  // Update DOM
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiSolved').textContent = solved;
+  document.getElementById('kpiPending').textContent = pending;
+  document.getElementById('kpiUnique').textContent = uniqueCustomers;
+
+  document.getElementById('valMale').textContent = malePct + '%';
+  document.getElementById('barMale').style.width = malePct + '%';
+  document.getElementById('valFemale').textContent = femalePct + '%';
+  document.getElementById('barFemale').style.width = femalePct + '%';
+}
+
 function renderTable() {
   const tbody = document.getElementById('callTableBody');
   if (calls.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 30px; color: var(--muted);">No calls recorded yet. Click "Log New Call" to begin.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 30px; color: var(--muted);">No calls recorded yet. Click "Log New Call" to begin.</td></tr>';
     return;
   }
 
@@ -283,6 +436,7 @@ function renderTable() {
       <td><span class="code-copy" onclick="copyCode('${c.code}')" title="Click to copy">${c.code}</span></td>
       <td>${c.date}<br><small style="color:var(--muted)">${c.time}</small></td>
       <td>${esc(c.name)}</td>
+      <td>${c.gender === 'Male' ? 'M' : c.gender === 'Female' ? 'F' : '-'}</td>
       <td>${esc(c.phone)}</td>
       <td>${esc(c.category)}</td>
       <td>${esc(c.description)}</td>
@@ -298,12 +452,11 @@ function updateSummary() {
   const now = new Date();
   const month = now.toLocaleString('en-GB', { month: 'long' }).toUpperCase();
   const year = now.getFullYear();
-  
   const total = calls.length;
   const resolved = calls.filter(c => c.status === 'Limetatuliwa').length;
   const pending = calls.filter(c => c.status === 'Linafanyiwa kazi').length;
 
-  document.getElementById('summaryTitle').textContent = `TANTRADE - CALL CENTER CUSTOMER SERVICE REGISTER | Mwezi: ${month} ${year}`;
+  document.getElementById('summaryTitle').textContent = `TANTRADE - CALL CENTER REGISTER | Mwezi: ${month} ${year}`;
   document.getElementById('summaryText').innerHTML = `
     Nimepokea na kurekodi Simu na maulizo ya Wateja <b>${total}</b>, 
     Maulizo yaliyotatuliwa ni <b>${resolved}</b> na yanayoendelea kufanyiwa kazi ni <b>${pending}</b>.
@@ -317,8 +470,7 @@ function esc(s) {
 }
 
 // Initialize
-renderTable();
-updateSummary();
+renderAll();
 </script>
 </body>
 </html>
