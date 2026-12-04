@@ -154,9 +154,46 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
 .cc-table th, .cc-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
 .cc-table th { background: rgba(0,87,168,0.08); color: var(--blue-dark); text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; font-weight: 700; }
 .cc-table td { color: var(--ink); vertical-align: top; }
+
+/* ===== STATUS BUTTONS (NEW) ===== */
+.status-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+.status-btn {
+  border: 1.5px solid; border-radius: 999px; padding: 5px 10px; font-size: 10px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease; background: transparent; white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+}
+.status-btn:hover { transform: translateY(-1px); }
+.status-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Resolved button styles */
+.status-btn.resolved {
+  border-color: var(--green); color: var(--green);
+}
+.status-btn.resolved:hover:not(:disabled) {
+  background: rgba(0, 133, 74, 0.08);
+}
+.status-btn.resolved.active {
+  background: var(--green); color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 133, 74, 0.3);
+}
+
+/* In Progress button styles */
+.status-btn.progress {
+  border-color: var(--amber); color: var(--amber);
+}
+.status-btn.progress:hover:not(:disabled) {
+  background: rgba(217, 119, 6, 0.08);
+}
+.status-btn.progress.active {
+  background: var(--amber); color: #fff;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+}
+
+/* Legacy badge styles (kept for reports) */
 .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; }
 .status-resolved { background: rgba(0,133,74,0.1); color: var(--green); }
 .status-pending { background: rgba(214,69,69,0.1); color: var(--danger); }
+
 .code-copy { cursor: pointer; color: var(--blue); font-weight: 700; text-decoration: underline; }
 .btn-delete { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 16px; padding: 4px; }
 .btn-delete:hover { opacity: 0.7; }
@@ -177,6 +214,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
   .cc-actions { flex-direction: column; align-items: stretch; }
   .cc-actions-right { width: 100%; justify-content: stretch; }
   .cc-actions-right button { flex: 1; }
+  .status-cell { flex-direction: column; }
+  .status-btn { width: 100%; text-align: center; }
 }
 </style>
 </head>
@@ -378,7 +417,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
           <th>Maelezo ya Hoja</th>
           <th>Hatua Zilichukuliwa</th>
           <th style="width: 120px;">Escalated To</th>
-          <th style="width: 100px;">Hali</th>
+          <th style="width: 180px;">Hali</th>
           <th style="width: 40px;"></th>
         </tr>
       </thead>
@@ -463,6 +502,34 @@ async function saveCall(e) {
 
   btn.textContent = originalText;
   btn.disabled = false;
+}
+
+// ===== STATUS UPDATE (NEW) =====
+async function updateStatus(id, newStatus) {
+  // Find the call in local array
+  const call = calls.find(c => c.id === id);
+  if (!call || call.status === newStatus) return; // Already has this status
+
+  // Find the button that was clicked and disable both buttons during update
+  const btn = event.target;
+  const cell = btn.closest('.status-cell');
+  const buttons = cell.querySelectorAll('.status-btn');
+  buttons.forEach(b => b.disabled = true);
+  const originalText = btn.textContent;
+  btn.textContent = '...';
+
+  const { error } = await sb.from('call_tickets').update({ status: newStatus }).eq('id', id);
+
+  if (error) {
+    console.error('Update status error:', error);
+    alert('Failed to update status: ' + error.message);
+    buttons.forEach(b => b.disabled = false);
+    btn.textContent = originalText;
+  } else {
+    // Update local array instantly for smooth UX
+    call.status = newStatus;
+    renderAll(); // Re-render to update KPIs and table
+  }
 }
 
 async function deleteCall(id) {
@@ -790,7 +857,11 @@ function renderTable() {
     return;
   }
 
-  tbody.innerHTML = calls.map((c, index) => `
+  tbody.innerHTML = calls.map((c, index) => {
+    const isResolved = c.status === 'Limetatuliwa';
+    const isProgress = c.status === 'Linafanyiwa kazi';
+    
+    return `
     <tr>
       <td>${index + 1}</td>
       <td><span class="code-copy" onclick="copyCode('${esc(c.ticket_code)}')" title="Click to copy">${esc(c.ticket_code)}</span></td>
@@ -802,10 +873,19 @@ function renderTable() {
       <td>${esc(c.description)}</td>
       <td>${esc(c.action_taken)}</td>
       <td>${esc(c.escalated_to)}</td>
-      <td><span class="status-badge ${c.status === 'Limetatuliwa' ? 'status-resolved' : 'status-pending'}">${esc(c.status)}</span></td>
+      <td>
+        <div class="status-cell">
+          <button class="status-btn resolved ${isResolved ? 'active' : ''}" onclick="updateStatus(${c.id}, 'Limetatuliwa')" title="Mark as Resolved">
+            ✓ Limetatuliwa
+          </button>
+          <button class="status-btn progress ${isProgress ? 'active' : ''}" onclick="updateStatus(${c.id}, 'Linafanyiwa kazi')" title="Mark as In Progress">
+            ⏳ Linafanyiwa kazi
+          </button>
+        </div>
+      </td>
       <td><button class="btn-delete" onclick="deleteCall(${c.id})" title="Delete">&times;</button></td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
 }
 
 function updateSummary() {
