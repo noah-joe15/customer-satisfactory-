@@ -892,16 +892,23 @@ function renderTable() {
 
 function updateSummary() {
   const now = new Date();
-  const month = now.toLocaleString('en-GB', { month: 'long' }).toUpperCase();
-  const year = now.getFullYear();
-  const total = calls.length;
-  const resolved = calls.filter(c => c.status === 'Limetatuliwa').length;
-  const pending = calls.filter(c => c.status === 'Linafanyiwa kazi').length;
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  const monthName = now.toLocaleString('en-GB', { month: 'long' }).toUpperCase();
 
-  document.getElementById('summaryTitle').textContent = `TANTRADE - CALL CENTER REGISTER | Mwezi: ${month} ${year}`;
+  // Filter calls to current month only
+  const monthCalls = calls.filter(c => {
+    const d = new Date(c.created_at);
+    return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+  });
+
+  const total = monthCalls.length;
+  const resolved = monthCalls.filter(c => c.status === 'Limetatuliwa').length;
+  const pending = monthCalls.filter(c => c.status === 'Linafanyiwa kazi').length;
+
+  document.getElementById('summaryTitle').textContent = `TANTRADE - CALL CENTER REGISTER | Mwezi: ${monthName} ${currentYear}`;
   document.getElementById('summaryText').innerHTML = `
-    Nimepokea na kurekodi Simu na maulizo ya Wateja <b>${total}</b>, 
-    Maulizo yaliyotatuliwa ni <b>${resolved}</b> na yanayoendelea kufanyiwa kazi ni <b>${pending}</b>.
+    Kuanzia tarehe 1 hadi ${now.getDate()}, ${monthName}, ${currentYear}, nimepokea na kurekodi simu na maulizo ya wateja <b>${total}</b>, maulizo yaliyotatuliwa ni <b>${resolved}</b> na yanayoendelea kufanyiwa kazi ni <b>${pending}</b>.
   `;
 }
 
