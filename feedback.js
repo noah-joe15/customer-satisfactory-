@@ -103,8 +103,8 @@ const T = {
   },
   sw: {
     brandSub:'Kuridhika kwa Huduma kwa Wateja',
-    formTitle:'Tuambie kukuhusu',
-    formSub:'Maoni yako yatusaidia kuboresha huduma zetu. Ushiriki ni wa hiari na hautaathiri huduma.',
+    formTitle:'Tuambie kuhusu wewe',
+    formSub:'Maoni yako yatasaidia kuboresha huduma zetu. Ushiriki ni wa hiari na hautaathiri huduma.',
     name:'Jina kamili', phone:'Namba ya simu', email:'Barua pepe',
     gender:'Jinsia', male:'Mwanaume', female:'Mwanamke',
     region:'Mkoa', district:'Wilaya',
