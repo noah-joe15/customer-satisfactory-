@@ -42,14 +42,17 @@ const DISTRICTS = {
   "Mjini Magharibi": ["Mjini", "Magharibi"]
 };
 
+// 4 sections mapping to 12 items (q1-q9 = radio -> DB columns, q10-q12 -> comment)
 const SECTIONS = [
-  {id:1, qs:['q1','q2','q3']},
-  {id:2, qs:['q4','q5','q6']},
-  {id:3, qs:['q7','q8','q9']},
-  {id:4, qs:['q10']},
-  {id:5, qs:['q11']},
-  {id:6, qs:['q12']}
+  {id:1, qs:['q1','q2']},
+  {id:2, qs:['q3','q4','q5','q6','q7','q8']},
+  {id:3, qs:['q9']},
+  {id:4, qs:['q10','q11','q12']}
 ];
+
+// Shared 1-5 + N/A rating scale
+const RATE = ['Very dissatisfied','Dissatisfied','Neutral','Satisfied','Very satisfied','N/A'];
+const RATE_SW = ['Sijaridhika kabisa','Sijaridhika','Wastani','Nimeridhika','Nimeridhika sana','Haihusiki'];
 
 const T = {
   en: {
@@ -68,35 +71,32 @@ const T = {
     vizChip2:'English / Kiswahili',
     errPersonal:'Please fill in name, phone, email, gender and region.',
     errEmail:'Please enter a valid email address.',
-    sec1:'Section 1: General Experience',
-    sec2:'Section 2: Trade and Market Information',
-    sec3:'Section 3: Trade Facilitation and Market Linkages',
-    sec4:'Section 4: Trade Promotion Events',
-    sec5:'Section 5: Capacity Building Platforms',
-    sec6:'Section 6: Customer Feedback',
-    q1:'How satisfied are you with the overall quality of services you received from TanTrade?',
-    q1o:['Very satisfied','Satisfied','Neutral','Dissatisfied','Very dissatisfied'],
-    q2:'How would you rate the professionalism, responsiveness and courtesy of TanTrade staff when serving you?',
-    q2o:['Excellent','Good','Fair','Poor'],
-    q3:'How satisfied are you with the time taken by TanTrade to provide the service or respond to your request?',
-    q3o:['Very satisfied','Satisfied','Neutral','Dissatisfied','Very dissatisfied'],
-    q4:'How satisfied are you with the availability of trade and market information provided by TanTrade?',
-    q4o:['Very satisfied','Satisfied','Neutral','Dissatisfied','Very dissatisfied'],
-    q5:'To what extent was the trade or market information provided by TanTrade useful to your business activities?',
-    q5o:['Very useful','Useful','Average','Not useful'],
-    q6:'How clear and easy to understand was the trade and market information provided by TanTrade?',
-    q6o:['Very clear','Clear','Average','Unclear','Very unclear'],
-    q7:'How satisfied are you with TanTrade’s services in connecting you with market opportunities, buyers or business?',
-    q7o:['Very satisfied','Satisfied','Average','Dissatisfied'],
-    q8:'How satisfied are you with the support provided by TanTrade in facilitating your business activities?',
-    q8o:['Very satisfied','Satisfied','Average','Dissatisfied','Very dissatisfied'],
-    q9:'How easy was it to access and obtain the TanTrade services you needed?',
-    q9o:['Very Easy','Easy','Average','Difficult'],
-    q10:'How satisfied are you with information shared regarding trade events (Exhibition, trade missions, B2B and forums) coordinated by TanTrade?',
-    q10o:['Very satisfied','Satisfied','Average','Dissatisfied','Very dissatisfied'],
-    q11:'How satisfied are you with the information and service offered in capacity building programs (trainings, business clinics, export readiness)?',
-    q11o:['Very satisfied','Satisfied','Average','Dissatisfied','Very dissatisfied'],
-    q12:'What improvements would you recommend to help TanTrade further enhance its services for promoting and facilitating trade?'
+    sec1:'Section 1: Service & Channel',
+    sec2:'Section 2: Rate each (1 = Very dissatisfied ... 5 = Very satisfied, N/A = Not applicable)',
+    sec3:'Section 3: Resolution',
+    sec4:'Section 4: Improvement & Follow-up',
+    q1:'Which TanTrade service did you use?',
+    q1o:['Trade information','Exhibitions','Business advisory','BrandMark','Other'],
+    q2:'Which channel did you use to reach TanTrade?',
+    q2o:['Phone','Email','WhatsApp','Website/App','Office'],
+    q3:'Ease of access',
+    q3o:RATE,
+    q4:'Response speed',
+    q4o:RATE,
+    q5:'Courtesy',
+    q5o:RATE,
+    q6:'Clarity',
+    q6o:RATE,
+    q7:'Accuracy',
+    q7o:RATE,
+    q8:'Overall satisfaction',
+    q8o:RATE,
+    q9:'Was your issue resolved?',
+    q9o:['Yes','Partly','No'],
+    q10:'What should we improve?',
+    q11:'Do you agree to be contacted about this feedback?',
+    q11o:['Yes','No'],
+    q12:'Contact details (optional)'
   },
   sw: {
     brandSub:'Kuridhika kwa Huduma kwa Wateja',
@@ -114,48 +114,51 @@ const T = {
     vizChip2:'Kiswahili / English',
     errPersonal:'Tafadhali jaza jina, simu, barua pepe, jinsia na mkoa.',
     errEmail:'Tafadhali weka barua pepe sahihi.',
-    sec1:'Sehemu ya 1: Uzoefu wa Jumla',
-    sec2:'Sehemu ya 2: Taarifa za Biashara na Masoko',
-    sec3:'Sehemu ya 3: Urahisishaji wa Biashara na Viungo vya Masoko',
-    sec4:'Sehemu ya 4: Matukio ya Kukuza Biashara',
-    sec5:'Sehemu ya 5: Jukwaa la Kujenga Uwezo',
-    sec6:'Sehemu ya 6: Maoni ya Wateja',
-    q1:'Unaridhika kwa kiwango gani na ubora wa huduma ulizopokea kutoka TanTrade?',
-    q1o:['Nimeridhika sana','Nimeridhika','Sina maoni maalum','Sijaridhika','Sijaridhika kabisa'],
-    q2:'Unaweza kuupima vipi weledi, mwitikio na heshima ya watumishi wa TanTrade wakati wakikuhudumia?',
-    q2o:['Bora sana','Bora','Wastani','Hafifu','Hafifu sana'],
-    q3:'Umeridhika kwa kiwango gani na muda uliotumika na TanTrade kukupa huduma au kujibu ombi lako?',
-    q3o:['Kwa wakati kabisa','Kwa wakati','Wastani','Zimechelewa','Zimechelewa sana'],
-    q4:'Unaridhika kwa kiwango gani na upatikanaji wa taarifa za biashara na masoko zinazotolewa na TanTrade?',
-    q4o:['Nimeridhika sana','Nimeridhika','Sina maoni maalum','Sijaridhika','Sijaridhika kabisa'],
-    q5:'Taarifa za biashara au masoko ulizopewa na TanTrade zilikusaidia kwa kiwango gani katika shughuli zako za kibiashara?',
-    q5o:['Zilisaidia sana','Zilisaidia','Wastani','Hazikusaidia'],
-    q6:'Taarifa za biashara na masoko ulizopewa na TanTrade zilikuwa wazi na rahisi kueleweka kwa kiwango gani?',
-    q6o:['Wazi sana','Wazi','Wastani','Sio wazi','Sio wazi kabisa'],
-    q7:'Unaridhika kwa kiwango gani na huduma za TanTrade za kukuunganisha na fursa za masoko, wanunuzi au biashara?',
-    q7o:['Nimeridhika sana','Nimeridhika','Wastani','Sijaridhika'],
-    q8:'Unaridhika kwa kiwango gani na msaada uliotolewa na TanTrade katika kurahisisha shughuli zako za kibiashara?',
-    q8o:['Nimeridhika sana','Nimeridhika','Wastani','Sijaridhika','Sijaridhika kabisa'],
-    q9:'Ilikuwa rahisi kwa kiwango gani kupata huduma ulizohitaji kutoka TanTrade?',
-    q9o:['Rahisi sana','Rahisi','Wastani','Ngumu'],
-    q10:'Je, unaridhika kwa kiasi gani na taarifa zilizotolewa kuhusu matukio ya kibiashara (Maonyesho, misafara ya kibiashara, mikutano ya B2B na kongamano) yaliyoratibiwa na TanTrade?',
-    q10o:['Nimeridhika sana','Nimeridhika','Wastani','Sijaridhika','Sijaridhika kabisa'],
-    q11:'Je, unaridhika kwa kiasi gani na taarifa pamoja na huduma zinazotolewa katika programu za kujenga uwezo (mafunzo, kliniki za kibiashara, na utayari wa kusafirisha bidhaa nje ya nchi)?',
-    q11o:['Nimeridhika sana','Nimeridhika','Wastani','Sijaridhika','Sijaridhika kabisa'],
-    q12:'Ni maboresho gani unapendekeza ili kuboresha huduma kwa wateja na huduma za uwezeshaji biashara zinazotolewa na TanTrade?'
+    sec1:'Sehemu ya 1: Huduma & Njia',
+    sec2:'Sehemu ya 2: Toa alama (1 = Sijaridhika kabisa ... 5 = Nimeridhika sana, N/A = Haihusiki)',
+    sec3:'Sehemu ya 3: Utatuzi',
+    sec4:'Sehemu ya 4: Uboreshaji & Mawasiliano ya baadaye',
+    q1:'Uliutumia huduma gani ya TanTrade?',
+    q1o:['Taarifa za biashara','Maonesho','Ushauri wa biashara','BrandMark','Nyingine'],
+    q2:'Uliutumia njia gani kuwasiliana na TanTrade?',
+    q2o:['Simu','Barua pepe','WhatsApp','Tovuti/App','Ofisi'],
+    q3:'Urahisi wa kupata huduma',
+    q3o:RATE_SW,
+    q4:'Kasi ya majibu',
+    q4o:RATE_SW,
+    q5:'Heshima',
+    q5o:RATE_SW,
+    q6:'Uwazi wa maelezo',
+    q6o:RATE_SW,
+    q7:'Usahihi',
+    q7o:RATE_SW,
+    q8:'Kuridhika kwa ujumla',
+    q8o:RATE_SW,
+    q9:'Je, suala lako limetatuliwa?',
+    q9o:['Ndiyo','Kwa kiasi','Hapana'],
+    q10:'Tuboreshe nini?',
+    q11:'Unakubali kuwasiliana nawe kuhusu maoni haya?',
+    q11o:['Ndiyo','Hapana'],
+    q12:'Mawasiliano (hiari)'
   }
 };
 
 function t(k){ return T[lang][k] || k; }
 
-// CLEANED: Single capture function handling all 12 questions
+// Textarea questions (open-ended) vs radio questions
+const TEXTAREAS = ['q10','q12'];
+
+// Capture: radio q1-q9 + q11 into __ans; textareas q10 & q12 into __ans
 function capture(){
   for(var i = 1; i <= 12; i++){
+    if(TEXTAREAS.indexOf('q'+i) > -1) continue;
     var c = document.querySelector('input[name="q'+i+'"]:checked');
     if(c) window.__ans['q'+i] = +c.value;
   }
-  var ta = document.getElementById('q12ta');
-  if(ta) window.__ans.q12 = ta.value;
+  var t10 = document.getElementById('q10ta');
+  if(t10) window.__ans.q10 = t10.value;
+  var t12 = document.getElementById('q12ta');
+  if(t12) window.__ans.q12 = t12.value;
 }
 
 function applyI18n(){
@@ -187,8 +190,8 @@ function renderQuestions(){
     html += '<h2 class="q-sec">'+t('sec'+s.id)+'</h2>';
     s.qs.forEach(function(q){
       html += '<div class="q-block"><p class="q-text">'+t(q)+'</p>';
-      if(q === 'q12'){
-        html += '<textarea id="q12ta" class="fb-ta" placeholder="...">'+(window.__ans.q12||'')+'</textarea>';
+      if(TEXTAREAS.indexOf(q) > -1){
+        html += '<textarea id="'+q+'ta" class="fb-ta" placeholder="...">'+(window.__ans[q]||'')+'</textarea>';
       } else {
         html += '<div class="q-opts">';
         T[lang][q+'o'].forEach(function(opt,i){
@@ -225,18 +228,21 @@ function backToPersonal(){
 
 async function submitSurvey(){
   capture();
-  
+
   function getAnswerText(qNum) {
     if (window.__ans[qNum] != null && T[lang]['q'+qNum+'o']) {
       return T[lang]['q'+qNum+'o'][window.__ans[qNum]];
     }
-    return "No answer";
+    return null;
   }
 
-  var extraFeedback = "";
-  if (window.__ans.q10 != null) extraFeedback += "Q10 (Trade Events): " + getAnswerText(10) + "\n";
-  if (window.__ans.q11 != null) extraFeedback += "Q11 (Capacity Building): " + getAnswerText(11) + "\n";
-  if (window.__ans.q12) extraFeedback += "Q12 (Suggestions): " + window.__ans.q12 + "\n";
+  // Pack the non-column items (q10 improve, q11 consent, q12 contact) into comment
+  var extra = [];
+  if (window.__ans.q10) extra.push('Improve: ' + window.__ans.q10);
+  var consent = getAnswerText(11);
+  if (consent) extra.push('Follow-up consent: ' + consent);
+  if (window.__ans.q12) extra.push('Contact: ' + window.__ans.q12);
+  var commentText = extra.join('\n');
 
   var payload = {
     name: document.getElementById('fName').value.trim(),
@@ -254,18 +260,18 @@ async function submitSurvey(){
     q7: window.__ans.q7 != null ? window.__ans.q7 : null,
     q8: window.__ans.q8 != null ? window.__ans.q8 : null,
     q9: window.__ans.q9 != null ? window.__ans.q9 : null,
-    comment: extraFeedback.trim() || null, 
+    comment: commentText || null,
     lang: lang
   };
 
   var r = await sb.from('survey_responses').insert([payload]);
-  
-  if(r.error){ 
+
+  if(r.error){
     console.error("Supabase Error:", r.error);
-    alert("Error saving: " + r.error.message); 
-    return; 
+    alert("Error saving: " + r.error.message);
+    return;
   }
-  
+
   document.getElementById('stepQuestions').classList.add('hidden');
   document.getElementById('stepDone').classList.remove('hidden');
   window.scrollTo(0,0);
@@ -275,7 +281,7 @@ async function submitSurvey(){
   var reg = document.getElementById('fRegion');
   REGIONS.forEach(function(r){
     var o = document.createElement('option');
-    o.value = r; 
+    o.value = r;
     o.textContent = r;
     reg.appendChild(o);
   });
