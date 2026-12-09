@@ -4,8 +4,8 @@ const sb = supabase.createClient(
 );
 const ADM_PASS = 'tantrade@000';
 
-// All 12 questions mapped to the official TANTRADE questionnaire
-const QS = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'];
+// The 6 rated attributes (1-5 + N/A scale) used for the T2B chart & KPI
+const QS = ['q3','q4','q5','q6','q7','q8'];
 
 let allRows = [];
 let rows = [];
@@ -27,14 +27,28 @@ const ICONS = {
   trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>'
 };
 
-// ===== SMART DATA EXTRACTOR (Handles paused DB constraint) =====
+// ===== SMART DATA EXTRACTOR =====
+// q1-q9 are stored as integers in DB columns
+// q10 (improvement), q11 (consent), q12 (contact) are packed into the 'comment' text column
 function getQValue(r, qNum) {
+  // Direct column lookup for q1-q9
   if (r['q' + qNum] !== null && r['q' + qNum] !== undefined) {
     return r['q' + qNum];
   }
+  // Parse from comment column for q10, q11, q12
   if (r.comment && typeof r.comment === 'string') {
-    const match = r.comment.match(new RegExp(`Q${qNum}:\\s*(\\d+)`));
-    if (match) return parseInt(match[1], 10);
+    if (qNum === 10) {
+      const m = r.comment.match(/Improve:\s*(.+)/i);
+      return m ? m[1].trim() : null;
+    }
+    if (qNum === 11) {
+      const m = r.comment.match(/Follow-up consent:\s*(.+)/i);
+      return m ? m[1].trim() : null;
+    }
+    if (qNum === 12) {
+      const m = r.comment.match(/Contact:\s*(.+)/i);
+      return m ? m[1].trim() : null;
+    }
   }
   return null;
 }
@@ -240,10 +254,14 @@ function renderBarCard(field,bodyId,chipId,icon){
 // ===== ADVANCED STATISTICAL HELPERS =====
 function pct(n,d){ return d?Math.round(n/d*100):0; }
 
+// NEW scale: 0=Very dissatisfied, 1=Dissatisfied, 2=Neutral, 3=Satisfied, 4=Very satisfied, 5=N/A
+// Top-2-Box = index 3 or 4 (Satisfied + Very satisfied)
+// Bottom-2-Box = index 0 or 1 (Very dissatisfied + Dissatisfied)
+// N/A (index 5) is excluded from calculations
 function qStats(q){
-  var ans = rows.map(function(r){ return getQValue(r, q.replace('q','')); }).filter(function(v){ return v!==null && v!==undefined; });
-  var pos = ans.filter(function(v){ return v===0 || v===1; }).length;
-  var neg = ans.filter(function(v){ return v===3 || v===4; }).length;
+  var ans = rows.map(function(r){ return getQValue(r, q.replace('q','')); }).filter(function(v){ return v!==null && v!==undefined && v!==5; });
+  var pos = ans.filter(function(v){ return v===3 || v===4; }).length;
+  var neg = ans.filter(function(v){ return v===0 || v===1; }).length;
   return { 
     answered: ans.length, 
     rate: pct(ans.length, rows.length), 
@@ -270,7 +288,7 @@ function renderKpis(){
   var male=rows.filter(function(r){return r.gender==='Male';}).length;
   var regions=countBy('region').length;
   var sats=QS.map(function(q){return qStats(q).t2b;});
-  var avgT2B=total?Math.round(sats.reduce(function(a,b){return a+b;},0)/QS.length):0;
+  var avgT2B=total&&sats.length?Math.round(sats.reduce(function(a,b){return a+b;},0)/sats.length):0;
   document.getElementById('kpiRow').innerHTML =
     kpiCard(ICONS.users,'blue',total,'Total responses')+
     kpiCard(ICONS.female,'pink',pct(female,total)+'%','Female')+
@@ -282,15 +300,25 @@ function renderKpis(){
 // ===== CHARTS =====
 function destroy(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
 
+// Labels for the 6 rated attributes (q3-q8)
+const Q_LABELS = {
+  q3: 'Ease of access',
+  q4: 'Response speed',
+  q5: 'Courtesy',
+  q6: 'Clarity',
+  q7: 'Accuracy',
+  q8: 'Overall satisfaction'
+};
+
 function renderCharts(){
   destroy('chRate');
   charts.chRate = new Chart(document.getElementById('chRate'), {
     type:'bar',
     plugins:[glassTubes],
-    data:{ labels:QS.map(function(q,i){return 'Q'+(i+1);}),
+    data:{ labels:QS.map(function(q){return Q_LABELS[q]||q.toUpperCase();}),
       datasets:[
         {
-          label:'Top-2-Box (Positive) %',
+          label:'Top-2-Box (Satisfied + Very Satisfied) %',
           data:QS.map(function(q){return qStats(q).t2b;}),
           backgroundColor:function(c){
             var a=c.chart.chartArea; if(!a) return '#2fb56b';
@@ -305,7 +333,7 @@ function renderCharts(){
           barPercentage:.5, categoryPercentage:.72
         },
         {
-          label:'Bottom-2-Box (Negative) %',
+          label:'Bottom-2-Box (Dissatisfied + Very Dissatisfied) %',
           data:QS.map(function(q){return qStats(q).b2b;}),
           backgroundColor:function(c){
             var a=c.chart.chartArea; if(!a) return '#d64545';
@@ -323,7 +351,7 @@ function renderCharts(){
     options:{responsive:true, maintainAspectRatio:false,
       scales:{
         y:{max:100, ticks:{color:'#5c6b7a', callback:function(v){return v+'%';}}, grid:{color:'rgba(28,37,48,.06)'}},
-        x:{ticks:{color:'#1c2530', font:{weight:600}}, grid:{display:false}}
+        x:{ticks:{color:'#1c2530', font:{weight:600, size:10}}, grid:{display:false}}
       },
       plugins:{
         legend:{labels:{usePointStyle:true, pointStyle:'circle', padding:16, color:'#1c2530'}},
@@ -346,12 +374,22 @@ function renderComments(){
   }).join('') : '<p style="color:#9fb8d9;font-size:13px">No comments yet.</p>';
 }
 
+// Service labels (q1) and Channel labels (q2)
+const SERVICE_LABELS = ['Trade information','Exhibitions','Business advisory','BrandMark','Other'];
+const CHANNEL_LABELS = ['Phone','Email','WhatsApp','Website/App','Office'];
+const RESOLUTION_LABELS = ['Yes','Partly','No'];
+
 function renderTable(){
   var el=document.getElementById('respTable');
-  var head='<tr><th>Date</th><th>Name</th><th>Gender</th><th>Region</th><th>District</th><th>Phone</th><th>Overall (Q1)</th></tr>';
+  var head='<tr><th>Date</th><th>Name</th><th>Gender</th><th>Region</th><th>District</th><th>Phone</th><th>Service</th><th>Channel</th><th>Resolution</th></tr>';
   var body=rows.slice(0,50).map(function(r){
-    var q1=(getQValue(r,1)!==null&&getQValue(r,1)!==undefined)?['Very satisfied','Satisfied','Neutral','Dissatisfied','Very dissatisfied'][getQValue(r,1)]:'-';
-    return `<tr><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${esc(r.name)}</td><td>${esc(r.gender)}</td><td>${esc(r.region)}</td><td>${esc(r.district||'-')}</td><td>${esc(r.phone)}</td><td>${q1}</td></tr>`;
+    var svc = getQValue(r,1);
+    var svcText = (svc!==null && svc!==undefined && SERVICE_LABELS[svc]) ? SERVICE_LABELS[svc] : '-';
+    var ch = getQValue(r,2);
+    var chText = (ch!==null && ch!==undefined && CHANNEL_LABELS[ch]) ? CHANNEL_LABELS[ch] : '-';
+    var res = getQValue(r,9);
+    var resText = (res!==null && res!==undefined && RESOLUTION_LABELS[res]) ? RESOLUTION_LABELS[res] : '-';
+    return `<tr><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${esc(r.name)}</td><td>${esc(r.gender)}</td><td>${esc(r.region)}</td><td>${esc(r.district||'-')}</td><td>${esc(r.phone)}</td><td>${esc(svcText)}</td><td>${esc(chText)}</td><td>${esc(resText)}</td></tr>`;
   }).join('');
   el.innerHTML=head+body;
 }
@@ -359,11 +397,22 @@ function renderTable(){
 function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
 function exportCSV(){
-  var head=['Date','Name','Phone','Email','Gender','Region','District','Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12_Comment'];
+  var head=['Date','Name','Phone','Email','Gender','Region','District','Q1_Service','Q2_Channel','Q3_EaseOfAccess','Q4_ResponseSpeed','Q5_Courtesy','Q6_Clarity','Q7_Accuracy','Q8_OverallSatisfaction','Q9_Resolution','Q10_Improvement','Q11_Consent','Q12_Contact','Comment_Raw'];
   var lines=[head.join(',')];
   rows.forEach(function(r){
     var vals=[r.created_at,r.name,r.phone,r.email||'',r.gender,r.region,r.district||''];
-    for(var i=1;i<=12;i++) vals.push(getQValue(r,i)!==null?getQValue(r,i):'');
+    // q1 (service), q2 (channel), q9 (resolution) - categorical indices
+    vals.push(getQValue(r,1)!==null && SERVICE_LABELS[getQValue(r,1)] ? SERVICE_LABELS[getQValue(r,1)] : '');
+    vals.push(getQValue(r,2)!==null && CHANNEL_LABELS[getQValue(r,2)] ? CHANNEL_LABELS[getQValue(r,2)] : '');
+    // q3-q8 rated attributes
+    for(var i=3;i<=8;i++) vals.push(getQValue(r,i)!==null?getQValue(r,i):'');
+    // q9 resolution
+    vals.push(getQValue(r,9)!==null && RESOLUTION_LABELS[getQValue(r,9)] ? RESOLUTION_LABELS[getQValue(r,9)] : '');
+    // q10, q11, q12 from comment
+    vals.push(getQValue(r,10)||'');
+    vals.push(getQValue(r,11)||'');
+    vals.push(getQValue(r,12)||'');
+    vals.push(r.comment||'');
     lines.push(vals.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','));
   });
   var blob=new Blob([lines.join('\n')],{type:'text/csv'});
@@ -401,57 +450,78 @@ function analyzeSurveyData(){
 
   var insights = [];
   var recommendations = [];
-  
-  var qNames = [
-    'Q1: Overall quality of services',
-    'Q2: Professionalism, responsiveness and courtesy',
-    'Q3: Time taken to provide service',
-    'Q4: Availability of trade and market information',
-    'Q5: Usefulness of trade/market information',
-    'Q6: Clarity of trade/market information',
-    'Q7: Connecting with market opportunities',
-    'Q8: Support in facilitating business activities',
-    'Q9: Ease of access to services',
-    'Q10: Information on trade promotion events',
-    'Q11: Capacity building programs (trainings, clinics)',
-    'Q12: Recommended improvements (Open)'
+
+  // New questionnaire structure
+  var sections = [
+    { name: 'Section 1: Service & Channel', qs: [1, 2], type: 'categorical' },
+    { name: 'Section 2: Rated Attributes (Ease, Speed, Courtesy, Clarity, Accuracy, Overall)', qs: [3, 4, 5, 6, 7, 8], type: 'rated' },
+    { name: 'Section 3: Resolution', qs: [9], type: 'categorical' },
+    { name: 'Section 4: Improvement & Follow-up', qs: [10, 11, 12], type: 'text' }
   ];
 
   var sectionStats = [];
-  var sections = [
-    { name: 'Section 1: General Experience', qs: [1, 2, 3] },
-    { name: 'Section 2: Trade & Market Info', qs: [4, 5, 6] },
-    { name: 'Section 3: Trade Facilitation', qs: [7, 8, 9] },
-    { name: 'Section 4: Trade Promotion Events', qs: [10] },
-    { name: 'Section 5: Capacity Building', qs: [11] }
-  ];
-
   sections.forEach(function(sec) {
-    var secT2B = sec.qs.map(function(q) { return qStats('q'+q).t2b; });
-    var avg = Math.round(secT2B.reduce(function(a,b){return a+b;},0) / secT2B.length);
-    sectionStats.push({ name: sec.name, t2b: avg, status: avg >= 80 ? 'Excellent' : avg >= 60 ? 'Good' : 'Needs Improvement' });
+    if (sec.type === 'rated') {
+      var secT2B = sec.qs.map(function(q) { return qStats('q'+q).t2b; });
+      var avg = Math.round(secT2B.reduce(function(a,b){return a+b;},0) / secT2B.length);
+      sectionStats.push({ name: sec.name, t2b: avg, status: avg >= 80 ? 'Excellent' : avg >= 60 ? 'Good' : 'Needs Improvement' });
+    } else {
+      sectionStats.push({ name: sec.name, t2b: null, status: 'N/A (Categorical/Text)' });
+    }
   });
 
-  var allT2B = QS.slice(0,11).map(function(q){ return qStats(q).t2b; });
-  var avgT2B = Math.round(allT2B.reduce(function(a,b){return a+b;},0) / allT2B.length);
+  // Overall T2B based on the 6 rated attributes only
+  var allT2B = QS.map(function(q){ return qStats(q).t2b; });
+  var avgT2B = allT2B.length ? Math.round(allT2B.reduce(function(a,b){return a+b;},0) / allT2B.length) : 0;
 
   if(avgT2B >= 80){
-    insights.push({type:'success', text:`Overall Top-2-Box (T2B) satisfaction is excellent at ${avgT2B}%. TanTrade is delivering high-quality services.`});
+    insights.push({type:'success', text:`Overall Top-2-Box (T2B) satisfaction across the 6 rated attributes is excellent at ${avgT2B}%. TanTrade is delivering high-quality services.`});
   } else if(avgT2B >= 60){
-    insights.push({type:'warning', text:`Overall T2B satisfaction is good at ${avgT2B}%, but targeted improvements can elevate the experience.`});
+    insights.push({type:'warning', text:`Overall T2B satisfaction across the 6 rated attributes is good at ${avgT2B}%, but targeted improvements can elevate the experience.`});
   } else {
-    insights.push({type:'critical', text:`Overall T2B satisfaction is low at ${avgT2B}%. Immediate strategic intervention is required.`});
+    insights.push({type:'critical', text:`Overall T2B satisfaction across the 6 rated attributes is low at ${avgT2B}%. Immediate strategic intervention is required.`});
   }
 
-  var bestSec = sectionStats.reduce(function(a,b){ return a.t2b > b.t2b ? a : b; });
-  var worstSec = sectionStats.reduce(function(a,b){ return a.t2b < b.t2b ? a : b; });
-  
-  insights.push({type:'success', text:`Highest performing area: "${bestSec.name}" (${bestSec.t2b}% T2B). Leverage this as a best-practice model.`});
-  if(worstSec.t2b < 70){
-    insights.push({type:'critical', text:`Lowest performing area: "${worstSec.name}" (${worstSec.t2b}% T2B). This is the primary bottleneck for user satisfaction.`});
-    recommendations.push(`Conduct a deep-dive process review of "${worstSec.name}" to identify friction points and implement corrective actions within 30 days.`);
+  // Best and worst rated attributes
+  var ratedSections = sectionStats.filter(function(s){ return s.t2b !== null; });
+  if (ratedSections.length > 0) {
+    var bestSec = ratedSections.reduce(function(a,b){ return a.t2b > b.t2b ? a : b; });
+    var worstSec = ratedSections.reduce(function(a,b){ return a.t2b < b.t2b ? a : b; });
+    
+    insights.push({type:'success', text:`Highest performing rated attribute area: "${bestSec.name}" (${bestSec.t2b}% T2B). Leverage this as a best-practice model.`});
+    if(worstSec.t2b < 70){
+      insights.push({type:'critical', text:`Lowest performing rated attribute area: "${worstSec.name}" (${worstSec.t2b}% T2B). This is the primary bottleneck for user satisfaction.`});
+      recommendations.push(`Conduct a deep-dive process review of "${worstSec.name}" to identify friction points and implement corrective actions within 30 days.`);
+    }
   }
 
+  // Service breakdown insight
+  var serviceCounts = countBy('q1');
+  if (serviceCounts.length > 0) {
+    var topService = serviceCounts[0];
+    insights.push({type:'success', text:`Most used service: "${SERVICE_LABELS[topService.k] || topService.k}" with ${topService.v} response${topService.v>1?'s':''} (${pct(topService.v, total)}% of total).`});
+  }
+
+  // Channel breakdown insight
+  var channelCounts = countBy('q2');
+  if (channelCounts.length > 0) {
+    var topChannel = channelCounts[0];
+    insights.push({type:'success', text:`Most used channel: "${CHANNEL_LABELS[topChannel.k] || topChannel.k}" with ${topChannel.v} response${topChannel.v>1?'s':''} (${pct(topChannel.v, total)}% of total).`});
+  }
+
+  // Resolution insight
+  var resolved = rows.filter(function(r){ return getQValue(r,9) === 0; }).length; // index 0 = Yes
+  var partly = rows.filter(function(r){ return getQValue(r,9) === 1; }).length; // index 1 = Partly
+  var notResolved = rows.filter(function(r){ return getQValue(r,9) === 2; }).length; // index 2 = No
+  var resolutionRate = pct(resolved, total);
+  if (resolutionRate < 70) {
+    insights.push({type:'critical', text:`Only ${resolutionRate}% of issues were fully resolved. ${pct(notResolved, total)}% remain unresolved.`});
+    recommendations.push('Investigate root causes of unresolved issues and implement a follow-up escalation protocol.');
+  } else {
+    insights.push({type:'success', text:`${resolutionRate}% of issues were fully resolved, with ${pct(partly, total)}% partly resolved and ${pct(notResolved, total)}% unresolved.`});
+  }
+
+  // Gender balance
   var female = rows.filter(function(r){ return r.gender === 'Female'; }).length;
   var male = rows.filter(function(r){ return r.gender === 'Male'; }).length;
   if((female/total)*100 < 35){
@@ -459,27 +529,32 @@ function analyzeSurveyData(){
     recommendations.push('Launch targeted engagement campaigns with women business associations and female-led enterprises.');
   }
 
-  var comments = rows.filter(function(r){ return (r.comment||'').trim(); });
-  if(comments.length > 0){
-    var keywords = { 'slow':0,'delay':0,'wait':0,'time':0,'staff':0,'rude':0,'unfriendly':0,'information':0,'unclear':0,'confusing':0,'expensive':0,'cost':0,'fee':0,'online':0,'digital':0,'system':0,'website':0 };
-    comments.forEach(function(c){
-      var text = (c.comment||'').toLowerCase();
-      Object.keys(keywords).forEach(function(kw){ if(text.indexOf(kw) > -1) keywords[kw]++; });
+  // Keyword analysis on improvement suggestions (q10)
+  var improvements = rows.map(function(r){ return getQValue(r,10); }).filter(function(v){ return v; });
+  if(improvements.length > 0){
+    var keywords = { 'slow':0,'delay':0,'wait':0,'time':0,'staff':0,'rude':0,'unfriendly':0,'information':0,'unclear':0,'confusing':0,'expensive':0,'cost':0,'fee':0,'online':0,'digital':0,'system':0,'website':0,'training':0,'support':0 };
+    improvements.forEach(function(text){
+      var t = text.toLowerCase();
+      Object.keys(keywords).forEach(function(kw){ if(t.indexOf(kw) > -1) keywords[kw]++; });
     });
-    if(keywords.slow + keywords.delay + keywords.wait + keywords.time > comments.length * 0.15){
-      insights.push({type:'critical', text:'Statistical keyword analysis reveals frequent mentions of delays and slow service.'});
+    if(keywords.slow + keywords.delay + keywords.wait + keywords.time > improvements.length * 0.15){
+      insights.push({type:'critical', text:'Keyword analysis of improvement suggestions reveals frequent mentions of delays and slow service.'});
       recommendations.push('Implement strict Service Level Agreements (SLAs) and a ticketing system to track and reduce response times.');
     }
-    if(keywords.online + keywords.digital + keywords.system + keywords.website > comments.length * 0.15){
+    if(keywords.online + keywords.digital + keywords.system + keywords.website > improvements.length * 0.15){
       insights.push({type:'warning', text:'Keyword analysis indicates friction with digital platforms or online systems.'});
       recommendations.push('Prioritize UX/UI audits of TanTrade digital portals and ensure mobile-first accessibility.');
+    }
+    if(keywords.training + keywords.support > improvements.length * 0.15){
+      insights.push({type:'warning', text:'Respondents frequently mention training and support as areas needing improvement.'});
+      recommendations.push('Expand capacity building programs and establish a dedicated customer support helpdesk.');
     }
   }
 
   recommendations.push('Establish a quarterly NPS (Net Promoter Score) tracking mechanism to monitor long-term sentiment trends.');
-  recommendations.push('Create a cross-functional task force to address the lowest-scoring section identified in this report.');
+  recommendations.push('Create a cross-functional task force to address the lowest-scoring rated attribute identified in this report.');
 
-  return { insights: insights, recommendations: recommendations, sectionStats: sectionStats, avgT2B: avgT2B };
+  return { insights: insights, recommendations: recommendations, sectionStats: sectionStats, avgT2B: avgT2B, serviceCounts: serviceCounts, channelCounts: channelCounts, resolutionRate: resolutionRate };
 }
 
 // ===== IMAGE LOADER FOR PDF =====
@@ -531,7 +606,7 @@ async function generateReportPDF(){
   doc.setFillColor(0, 60, 113); doc.rect(0, bandY, pageWidth, bandH, 'F');
   doc.setFillColor(0, 133, 74); doc.rect(0, stripeY, pageWidth, 2, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-  doc.text('ADVANCED CUSTOMER SATISFACTION REPORT', margin, bandY + 12);
+  doc.text('CUSTOMER SERVICE SATISFACTION REPORT', margin, bandY + 12);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
   doc.text('Generated: ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), pageWidth - margin, bandY + 12, { align: 'right' });
   
@@ -539,6 +614,7 @@ async function generateReportPDF(){
   doc.setTextColor(92, 107, 122); doc.setFontSize(11); doc.setFont('helvetica', 'bold');
   doc.text(`Total Responses: ${rows.length}  |  Overall Top-2-Box Score: ${analysis.avgT2B}%`, pageWidth / 2, stripeY + 14, { align: 'center' });
 
+  // --- PAGE 2: EXECUTIVE SUMMARY ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('1. Executive Summary & Key Findings', margin, 20);
@@ -549,12 +625,33 @@ async function generateReportPDF(){
   var male = rows.filter(function(r){ return r.gender === 'Male'; }).length;
   var regions = countBy('region').length;
   
-  var summaryText = `This advanced statistical report analyzes ${total} customer satisfaction survey responses. `;
+  var summaryText = `This report analyzes ${total} customer satisfaction survey responses collected through the new TANTRADE questionnaire structure. `;
   summaryText += `Demographically, the sample includes ${female} female (${((female/total)*100).toFixed(1)}%) and ${male} male (${((male/total)*100).toFixed(1)}%) participants across ${regions} regions. `;
-  summaryText += `The overall Top-2-Box (T2B) satisfaction score is ${analysis.avgT2B}%.`;
+  summaryText += `The overall Top-2-Box (T2B) satisfaction score across the 6 rated attributes is ${analysis.avgT2B}%. `;
+  summaryText += `The issue resolution rate stands at ${analysis.resolutionRate}%.`;
   doc.text(doc.splitTextToSize(summaryText, pageWidth - 2*margin), margin, 30);
 
-  var yPos = 40;
+  var yPos = 30 + 15;
+  doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
+  doc.text('Service & Channel Breakdown', margin, yPos);
+  yPos += 8;
+  doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(16, 24, 38);
+  
+  if (analysis.serviceCounts.length > 0) {
+    doc.text('Top Services Used:', margin, yPos); yPos += 5;
+    analysis.serviceCounts.slice(0,3).forEach(function(s){
+      doc.text(`- ${SERVICE_LABELS[s.k] || s.k}: ${s.v} responses (${pct(s.v, total)}%)`, margin + 4, yPos); yPos += 5;
+    });
+  }
+  if (analysis.channelCounts.length > 0) {
+    yPos += 2;
+    doc.text('Top Channels Used:', margin, yPos); yPos += 5;
+    analysis.channelCounts.slice(0,3).forEach(function(c){
+      doc.text(`- ${CHANNEL_LABELS[c.k] || c.k}: ${c.v} responses (${pct(c.v, total)}%)`, margin + 4, yPos); yPos += 5;
+    });
+  }
+
+  yPos += 4;
   doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('Statistical Insights', margin, yPos);
   yPos += 8;
@@ -572,33 +669,54 @@ async function generateReportPDF(){
     yPos += (lines.length * 5) + 4;
   });
 
+  // --- PAGE 3: SECTION PERFORMANCE MATRIX ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
   doc.text('2. Section-Level Performance Matrix', margin, 20);
   
   var matrixData = analysis.sectionStats.map(function(sec) {
-    return [sec.name, sec.t2b + '%', sec.status];
+    return [sec.name, sec.t2b !== null ? sec.t2b + '%' : 'N/A', sec.status];
   });
 
   doc.autoTable({
     startY: 28,
     margin: { left: margin, right: margin },
-    head: [['Service Area', 'Top-2-Box (T2B) Score', 'Performance Status']],
+    head: [['Section', 'Top-2-Box (T2B) Score', 'Performance Status']],
     body: matrixData,
-    styles: { font: 'helvetica', fontSize: 10, cellPadding: 4 },
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 },
     headStyles: { fillColor: [0, 87, 168], textColor: 255, fontStyle: 'bold' },
     didParseCell: function(data) {
       if (data.section === 'body' && data.column.index === 2) {
         if (data.cell.raw === 'Excellent') { data.cell.styles.textColor = [0, 133, 74]; data.cell.styles.fontStyle = 'bold'; }
         else if (data.cell.raw === 'Good') { data.cell.styles.textColor = [202, 138, 4]; data.cell.styles.fontStyle = 'bold'; }
-        else { data.cell.styles.textColor = [214, 69, 69]; data.cell.styles.fontStyle = 'bold'; }
+        else if (data.cell.raw === 'Needs Improvement') { data.cell.styles.textColor = [214, 69, 69]; data.cell.styles.fontStyle = 'bold'; }
       }
     }
   });
 
+  // --- PAGE 4: RATED ATTRIBUTES DETAIL ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
-  doc.text('3. Data-Driven Strategic Recommendations', margin, 20);
+  doc.text('3. Rated Attributes Detail (Q3-Q8)', margin, 20);
+  
+  var attrData = QS.map(function(q, i) {
+    var s = qStats(q);
+    return [(i+1)+'. '+Q_LABELS[q], s.rate+'%', s.t2b+'%', s.b2b+'%'];
+  });
+
+  doc.autoTable({
+    startY: 28,
+    margin: { left: margin, right: margin },
+    head: [['Attribute', 'Answer Rate', 'Top-2-Box %', 'Bottom-2-Box %']],
+    body: attrData,
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 },
+    headStyles: { fillColor: [0, 87, 168], textColor: 255, fontStyle: 'bold' }
+  });
+
+  // --- PAGE 5: STRATEGIC RECOMMENDATIONS ---
+  doc.addPage();
+  doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
+  doc.text('4. Data-Driven Strategic Recommendations', margin, 20);
   doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(16, 24, 38);
 
   var recY = 30;
@@ -612,30 +730,36 @@ async function generateReportPDF(){
     recY += (rLines.length * 5) + 12;
   });
 
+  // --- PAGE 6: RAW RESPONSE DATA SAMPLE ---
   doc.addPage();
   doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 60, 113);
-  doc.text('4. Raw Response Data Sample (First 40)', margin, 20);
+  doc.text('5. Raw Response Data Sample (First 40)', margin, 20);
 
   var rawBody = rows.slice(0, 40).map(function(r) {
-    var q1Text = (getQValue(r,1)!==null) ? ['Very Sat.','Satisfied','Neutral','Dissat.','Very Dissat.'][getQValue(r,1)] : '-';
+    var svc = getQValue(r,1);
+    var svcText = (svc!==null && svc!==undefined && SERVICE_LABELS[svc]) ? SERVICE_LABELS[svc] : '-';
+    var res = getQValue(r,9);
+    var resText = (res!==null && res!==undefined && RESOLUTION_LABELS[res]) ? RESOLUTION_LABELS[res] : '-';
     return [
       new Date(r.created_at).toLocaleDateString(),
       r.name ? r.name.substring(0, 15) : '-',
       r.gender ? r.gender.substring(0, 4) : '-',
       r.region ? r.region.substring(0, 12) : '-',
-      q1Text
+      svcText,
+      resText
     ];
   });
 
   doc.autoTable({
     startY: 28,
     margin: { left: margin, right: margin },
-    head: [['Date', 'Name', 'Gender', 'Region', 'Q1 Overall']],
+    head: [['Date', 'Name', 'Gender', 'Region', 'Service', 'Resolution']],
     body: rawBody,
     styles: { font: 'helvetica', fontSize: 8, cellPadding: 3 },
     headStyles: { fillColor: [0, 87, 168], textColor: 255 }
   });
 
+  // --- FOOTER ON ALL PAGES ---
   var pageCount = doc.getNumberOfPages();
   for(var i = 1; i <= pageCount; i++){
     doc.setPage(i);
@@ -646,7 +770,7 @@ async function generateReportPDF(){
     doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, pageHeight - 4, { align: 'right' });
   }
 
-  doc.save(`TANTRADE_Statistical_Report_${new Date().toISOString().slice(0,10)}.pdf`);
+  doc.save(`TANTRADE_Survey_Report_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
 // Auto-login for development convenience
