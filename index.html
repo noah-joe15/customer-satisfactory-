@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TANTRADE Customer Feedback | Share Your Experience</title>
+<title>TANTRADE Kuridhika kwa Wateja | Share Your Experience</title>
 <link rel="icon" type="image/png" href="tantrade-logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -86,11 +86,11 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
 <header class="fb-header">
   <div class="fb-brand">
     <img src="tantrade-logo.png" alt="TANTRADE - Tanzania Trade Development Authority" class="fb-logo">
-    <span>Customer Service Feedback</span>
+    <span data-i18n="brandSub">Kuridhika kwa Huduma kwa Wateja</span>
   </div>
   <div class="lang-toggle">
-    <button id="langEn" class="active" onclick="setLang('en')">EN</button>
-    <button id="langSw" onclick="setLang('sw')">SW</button>
+    <button id="langEn" onclick="setLang('en')">EN</button>
+    <button id="langSw" class="active" onclick="setLang('sw')">SW</button>
   </div>
 </header>
 
@@ -100,16 +100,16 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
   <section class="hero">
     <div class="hero-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      <span>Official Survey Portal</span>
+      <span data-i18n="badge">Lango Rasmi la Dodoso</span>
     </div>
-    <h1 data-i18n="heroTitle">Help Us Serve You Better</h1>
-    <p data-i18n="heroSub">Share your experience with TANTRADE services. Your feedback drives our commitment to excellence in promoting Tanzanian trade and business development.</p>
+    <h1 data-i18n="heroTitle">Tusaidie Kukuhudumia Vyema</h1>
+    <p data-i18n="heroSub">Shiriki uzoefu wako na huduma za TANTRADE. Maoni yako yanatuwezesha kuboresha huduma.</p>
     <div class="cta-group">
       <button class="btn-primary" onclick="startSurvey()">
-        <span data-i18n="startBtn">Start filling Now</span>
+        <span data-i18n="startBtn">Anza kujaza Sasa</span>
         <svg style="display:inline;vertical-align:middle;margin-left:8px;width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
-      <button class="btn-secondary" onclick="learnMore()" data-i18n="learnBtn">Learn More</button>
+      <button class="btn-secondary" onclick="learnMore()" data-i18n="learnBtn">Jifunze Zaidi</button>
     </div>
   </section>
 
@@ -117,19 +117,19 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
   <div class="stats-row">
     <div class="stat-card">
       <b>2min</b>
-      <span>Completion Time</span>
+      <span data-i18n="stat1">Muda wa Kujaza</span>
     </div>
     <div class="stat-card">
       <b>100%</b>
-      <span>Confidential</span>
+      <span data-i18n="stat2">Ya Siri</span>
     </div>
     <div class="stat-card">
       <b>24/7</b>
-      <span>Available</span>
+      <span data-i18n="stat3">Inapatikana</span>
     </div>
     <div class="stat-card">
       <b>EN/SW</b>
-      <span>Languages</span>
+      <span data-i18n="stat4">Lugha</span>
     </div>
   </div>
 
@@ -139,55 +139,55 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       </div>
-      <h3 data-i18n="feat1Title">Quick & Easy</h3>
-      <p data-i18n="feat1Desc">Complete in just 2 minutes with simple, straightforward questions.</p>
+      <h3 data-i18n="feat1Title">Haraka na Rahisi</h3>
+      <p data-i18n="feat1Desc">Kamilisha kwa dakika 2 tu kwa maswali rahisi.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
       </div>
-      <h3 data-i18n="feat2Title">Secure & Private</h3>
-      <p data-i18n="feat2Desc">Your responses are confidential and protected.</p>
+      <h3 data-i18n="feat2Title">Salama na Faragha</h3>
+      <p data-i18n="feat2Desc">Majibu yako ni ya siri na yamelindwa.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
       </div>
-      <h3 data-i18n="feat3Title">Make an Impact</h3>
-      <p data-i18n="feat3Desc">Your feedback directly shapes better services for all Tanzanians.</p>
+      <h3 data-i18n="feat3Title">Fanya Tofauti</h3>
+      <p data-i18n="feat3Desc">Maoni yako yanaunda huduma bora kwa Watanzania wote.</p>
     </div>
   </section>
 
   <!-- ABOUT -->
   <section class="info-section">
-    <h2 data-i18n="aboutTitle">Why Your Feedback Matters</h2>
-    <p data-i18n="aboutP1">TANTRADE (Tanzania Trade Development Authority) is committed to promoting and facilitating business development across Tanzania and international markets.</p>
-    <p data-i18n="aboutP2">By sharing your experience, you help us:</p>
+    <h2 data-i18n="aboutTitle">Kwa Nini Maoni Yako Yanafaa</h2>
+    <p data-i18n="aboutP1">TANTRADE imejizatiti kukuza na kurahisisha maendeleo ya biashara Tanzania.</p>
+    <p data-i18n="aboutP2">Kwa kushiriki uzoefu wako, unatusaidia:</p>
     <ul class="info-list">
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span data-i18n="about1">Improve our trade facilitation services</span>
+        <span data-i18n="about1">Kuboresha huduma zetu za urahisishaji biashara</span>
       </li>
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span data-i18n="about2">Enhance support for local businesses</span>
+        <span data-i18n="about2">Kuongeza msaada kwa biashara za ndani</span>
       </li>
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span data-i18n="about3">Strengthen "Made in Tanzania" initiatives</span>
+        <span data-i18n="about3">Kuidhamini mipango ya 'Made in Tanzania'</span>
       </li>
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span data-i18n="about4">Deliver better customer experiences</span>
+        <span data-i18n="about4">Kutoa uzoefu bora kwa wateja</span>
       </li>
     </ul>
   </section>
 
   <!-- FINAL CTA -->
   <section class="hero" style="padding:36px 28px;margin-bottom:0">
-    <h2 style="font-size:24px;color:var(--blue-dark);margin-bottom:12px" data-i18n="finalTitle">Ready to Share Your Experience?</h2>
-    <p style="color:var(--muted);margin-bottom:24px" data-i18n="finalSub">Join thousands of Tanzanians who have helped shape better services.</p>
-    <button class="btn-primary" onclick="startSurvey()" style="min-width:240px" data-i18n="finalBtn">Begin filling</button>
+    <h2 style="font-size:24px;color:var(--blue-dark);margin-bottom:12px" data-i18n="finalTitle">Uko Tayari Kushiriki Uzoefu Wako?</h2>
+    <p style="color:var(--muted);margin-bottom:24px" data-i18n="finalSub">Jiunge na maelfu ya Watanzania waliosaidia kuunda huduma bora.</p>
+    <button class="btn-primary" onclick="startSurvey()" style="min-width:240px" data-i18n="finalBtn">Anza kujaza</button>
   </section>
 
 </main>
@@ -198,62 +198,70 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
 </footer>
 
 <script>
-// Language toggle
+const translations = {
+  en: {
+    brandSub: "Customer Service Feedback",
+    badge: "Official Survey Portal",
+    heroTitle: "Help Us Serve You Better",
+    heroSub: "Share your experience with TANTRADE services. Your feedback drives our commitment to excellence.",
+    startBtn: "Start Survey Now",
+    learnBtn: "Learn More",
+    stat1: "Completion Time",
+    stat2: "Confidential",
+    stat3: "Available",
+    stat4: "Languages",
+    feat1Title: "Quick & Easy",
+    feat1Desc: "Complete in just 2 minutes with simple, straightforward questions.",
+    feat2Title: "Secure & Private",
+    feat2Desc: "Your responses are confidential and protected.",
+    feat3Title: "Make an Impact",
+    feat3Desc: "Your feedback directly shapes better services for all Tanzanians.",
+    aboutTitle: "Why Your Feedback Matters",
+    aboutP1: "TANTRADE is committed to promoting and facilitating business development across Tanzania.",
+    aboutP2: "By sharing your experience, you help us:",
+    about1: "Improve our trade facilitation services",
+    about2: "Enhance support for local businesses",
+    about3: "Strengthen 'Made in Tanzania' initiatives",
+    about4: "Deliver better customer experiences",
+    finalTitle: "Ready to Share Your Experience?",
+    finalSub: "Join thousands of Tanzanians who have helped shape better services.",
+    finalBtn: "Begin filling"
+  },
+  sw: {
+    brandSub: "Kuridhika kwa Huduma kwa Wateja",
+    badge: "Lango Rasmi la Dodoso",
+    heroTitle: "Tusaidie Kukuhudumia Vyema",
+    heroSub: "Shiriki uzoefu wako na huduma za TANTRADE. Maoni yako yanatuwezesha kuboresha huduma.",
+    startBtn: "Anza kujaza Sasa",
+    learnBtn: "Jifunze Zaidi",
+    stat1: "Muda wa Kujaza",
+    stat2: "Ya Siri",
+    stat3: "Inapatikana",
+    stat4: "Lugha",
+    feat1Title: "Haraka na Rahisi",
+    feat1Desc: "Kamilisha kwa dakika 2 tu kwa maswali rahisi.",
+    feat2Title: "Salama na Faragha",
+    feat2Desc: "Majibu yako ni ya siri na yamelindwa.",
+    feat3Title: "Fanya Tofauti",
+    feat3Desc: "Maoni yako yanaunda huduma bora kwa Watanzania wote.",
+    aboutTitle: "Kwa Nini Maoni Yako Yanafaa",
+    aboutP1: "TANTRADE imejizatiti kukuza na kurahisisha maendeleo ya biashara Tanzania.",
+    aboutP2: "Kwa kushiriki uzoefu wako, unatusaidia:",
+    about1: "Kuboresha huduma zetu za urahisishaji biashara",
+    about2: "Kuongeza msaada kwa biashara za ndani",
+    about3: "Kuidhamini mipango ya 'Made in Tanzania'",
+    about4: "Kutoa uzoefu bora kwa wateja",
+    finalTitle: "Uko Tayari Kushiriki Uzoefu Wako?",
+    finalSub: "Jiunge na maelfu ya Watanzania waliosaidia kuunda huduma bora.",
+    finalBtn: "Anza kujaza"
+  }
+};
+
 function setLang(lang) {
-  // Remove active class from all buttons
   document.querySelectorAll('.lang-toggle button').forEach(btn => btn.classList.remove('active'));
-  
-  // Add active class to the clicked button
   const activeBtn = document.getElementById(lang === 'en' ? 'langEn' : 'langSw');
   if (activeBtn) activeBtn.classList.add('active');
-  
-  const translations = {
-    en: {
-      heroTitle: "Help Us Serve You Better",
-      heroSub: "Share your experience with TANTRADE services. Your feedback drives our commitment to excellence.",
-      startBtn: "Start Survey Now",
-      learnBtn: "Learn More",
-      feat1Title: "Quick & Easy",
-      feat1Desc: "Complete in just 2 minutes with simple, straightforward questions.",
-      feat2Title: "Secure & Private",
-      feat2Desc: "Your responses are confidential and protected.",
-      feat3Title: "Make an Impact",
-      feat3Desc: "Your feedback directly shapes better services for all Tanzanians.",
-      aboutTitle: "Why Your Feedback Matters",
-      aboutP1: "TANTRADE is committed to promoting and facilitating business development across Tanzania.",
-      aboutP2: "By sharing your experience, you help us:",
-      about1: "Improve our trade facilitation services",
-      about2: "Enhance support for local businesses",
-      about3: "Strengthen 'Made in Tanzania' initiatives",
-      about4: "Deliver better customer experiences",
-      finalTitle: "Ready to Share Your Experience?",
-      finalSub: "Join thousands of Tanzanians who have helped shape better services.",
-      finalBtn: "Begin filling"
-    },
-    sw: {
-      heroTitle: "Tusaidie Kukuhudumia Vyema",
-      heroSub: "Shiriki uzoefu wako na huduma za TANTRADE. Maoni yako yanatuwezesha kuboresha huduma.",
-      startBtn: "Anza kujaza Sasa",
-      learnBtn: "Jifunze Zaidi",
-      feat1Title: "Haraka na Rahisi",
-      feat1Desc: "Kamilisha kwa dakika 2 tu kwa maswali rahisi.",
-      feat2Title: "Salama na Faragha",
-      feat2Desc: "Majibu yako ni ya siri na yamelindwa.",
-      feat3Title: "Fanya Tofauti",
-      feat3Desc: "Maoni yako yanaunda huduma bora kwa Watanzania wote.",
-      aboutTitle: "Kwa Nini Maoni Yako Yanafaa",
-      aboutP1: "TANTRADE imejizatiti kukuza na kurahisisha maendeleo ya biashara Tanzania.",
-      aboutP2: "Kwa kushiriki uzoefu wako, unatusaidia:",
-      about1: "Kuboresha huduma zetu za urahisishaji biashara",
-      about2: "Kuongeza msaada kwa biashara za ndani",
-      about3: "Kuidhamini mipango ya 'Made in Tanzania'",
-      about4: "Kutoa uzoefu bora kwa wateja",
-      finalTitle: "Uko Tayari Kushiriki Uzoefu Wako?",
-      finalSub: "Jiunge na maelfu ya Watanzania waliosaidia kuunda huduma bora.",
-      finalBtn: "Anza kujaza"
-    }
-  };
-  
+
   const t = translations[lang];
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
@@ -261,9 +269,11 @@ function setLang(lang) {
       el.textContent = t[key];
     }
   });
+
+  // Persist so the survey page (feedback.js) opens in the same language
+  localStorage.setItem('fb_lang', lang);
 }
 
-// Navigation functions
 function startSurvey() {
   window.location.href = 'feedback.html';
 }
@@ -272,10 +282,12 @@ function learnMore() {
   document.querySelector('.info-section').scrollIntoView({ behavior: 'smooth' });
 }
 
-// Initialize
-document.addEventListener('DOMContentLoaded', () => {
+// Initialize language on load. Default = Swahili. Runs immediately (script is at end of body).
+(function () {
+  const saved = localStorage.getItem('fb_lang') || 'sw';
+  setLang(saved);
   document.documentElement.style.scrollBehavior = 'smooth';
-});
+})();
 </script>
 
 </body>
