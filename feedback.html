@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -19,8 +19,8 @@
     </div>
   </div>
   <div class="lang-toggle">
-    <button id="langEn" class="active" onclick="setLang('en')">EN</button>
-    <button id="langSw" onclick="setLang('sw')">SW</button>
+    <button id="langEn" onclick="setLang('en')">EN</button>
+    <button id="langSw" class="active" onclick="setLang('sw')">SW</button>
   </div>
 </header>
 
@@ -88,7 +88,14 @@
   </div>
 </main>
 
+<!-- NUCLEAR OPTION: Forces Swahili before main JS loads -->
+<script>
+  if (!localStorage.getItem('fb_lang')) {
+    localStorage.setItem('fb_lang', 'sw');
+  }
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-   <script src="feedback.js?v=5"></script>
+<script src="feedback.js?v=6"></script>
 </body>
 </html>
