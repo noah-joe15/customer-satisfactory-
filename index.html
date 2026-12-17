@@ -57,7 +57,7 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
 .info-list li:last-child{border-bottom:none}
 .info-list li svg{width:20px;height:20px;color:var(--green);flex:none;margin-top:2px}
 
-/* ===== STATS ROW (odometer + bottom-line trick) ===== */
+/* ===== STATS ROW (count-up odometer + bottom-line trick) ===== */
 .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
 @media(min-width:640px){.stats-row{grid-template-columns:repeat(4,1fr)}}
 .stat-card{
@@ -86,18 +86,16 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
 .stat-card b{display:block;font-size:30px;font-weight:800;line-height:1;color:var(--blue-dark);margin-bottom:4px;letter-spacing:-.5px;min-height:30px}
 .stat-card span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 
-/* odometer internals */
-.odo{display:inline-flex;align-items:flex-end;justify-content:center;vertical-align:bottom;font-size:30px;font-weight:800;line-height:1}
-.odo-col{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:bottom}
-.odo-strip{display:flex;flex-direction:column;transition:transform 1s cubic-bezier(.22,.61,.36,1);will-change:transform}
-.odo-strip span{height:1em;line-height:1em;display:block;font-size:30px;font-weight:800}
-.odo-suffix{display:inline-block;font-size:30px;font-weight:800;line-height:1;opacity:0;transform:translateY(6px);transition:opacity .5s ease .5s,transform .5s ease .5s}
+/* odometer internals (count-up) */
+.odo{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;font-size:30px;font-weight:800;line-height:1}
+.odo-num{display:inline-block;font-size:30px;font-weight:800;line-height:1;min-width:1ch;text-align:center}
+.odo-suffix{display:inline-block;font-size:30px;font-weight:800;line-height:1;opacity:0;transform:translateY(6px);transition:opacity .5s ease .45s,transform .5s ease .45s}
 .stat-card.in .odo-suffix{opacity:1;transform:translateY(0)}
 .odo-text{display:inline-block;font-size:30px;font-weight:800;line-height:1;opacity:0;transform:translateY(10px);transition:opacity .6s ease .15s,transform .6s ease .15s}
 .stat-card.in .odo-text{opacity:1;transform:translateY(0)}
 
 @media(prefers-reduced-motion:reduce){
-  .odo-strip,.odo-suffix,.odo-text,.stat-card::after,.stat-card::before{transition:none}
+  .odo-suffix,.odo-text,.stat-card::after,.stat-card::before{transition:none}
 }
 
 /* Footer */
@@ -298,15 +296,18 @@ function setLang(lang) {
 function startSurvey() { window.location.href = 'feedback.html'; }
 function learnMore() { document.querySelector('.info-section').scrollIntoView({ behavior: 'smooth' }); }
 
-/* ===== ODOMETER + BOTTOM-LINE REVEAL ===== */
+/* ===== COUNT-UP ODOMETER + BOTTOM-LINE REVEAL ===== */
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function buildOdometer(el) {
   const raw = el.getAttribute('data-raw') || el.textContent.trim();
   const card = el.closest('.stat-card');
-  const match = raw.match(/^(\d+)(.*)$/);
+  const m = raw.match(/^(\d+)(.*)$/);
 
-  if (!match) {
-    // text-only value like EN/SW -> slide reveal
-    el.textContent = '';
+  el.textContent = '';
+
+  // No leading number (e.g. "EN/SW") -> simple slide reveal
+  if (!m) {
     const s = document.createElement('span');
     s.className = 'odo-text';
     s.textContent = raw;
@@ -315,39 +316,35 @@ function buildOdometer(el) {
     return;
   }
 
-  const digits = match[1].split('').map(Number);
-  const suffix = match[2];
-  el.textContent = '';
+  const target = parseInt(m[1], 10);
+  const suffix = m[2];
 
-  const wrap = document.createElement('span');
-  wrap.className = 'odo';
-
-  digits.forEach((d, i) => {
-    const col = document.createElement('span');
-    col.className = 'odo-col';
-    const strip = document.createElement('span');
-    strip.className = 'odo-strip';
-    // two cycles of 0-9 so we can roll past zero and land on the digit
-    for (let n = 0; n < 20; n++) {
-      const s = document.createElement('span');
-      s.textContent = n % 10;
-      strip.appendChild(s);
-    }
-    col.appendChild(strip);
-    wrap.appendChild(col);
-    // stagger left -> right for a cascading roll
-    setTimeout(() => { strip.style.transform = 'translateY(-' + (10 + d) + 'em)'; }, 120 + i * 110);
-  });
+  const num = document.createElement('span');
+  num.className = 'odo-num';
+  num.textContent = REDUCED ? target : 0;
+  el.appendChild(num);
 
   if (suffix) {
-    const s = document.createElement('span');
-    s.className = 'odo-suffix';
-    s.textContent = suffix;
-    wrap.appendChild(s);
+    const suf = document.createElement('span');
+    suf.className = 'odo-suffix';
+    suf.textContent = suffix;
+    el.appendChild(suf);
   }
 
-  el.appendChild(wrap);
   if (card) card.classList.add('in');
+
+  if (REDUCED) { num.textContent = target; return; }
+
+  const dur = 900;
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    num.textContent = Math.round(eased * target);
+    if (p < 1) requestAnimationFrame(tick);
+    else num.textContent = target;
+  }
+  requestAnimationFrame(tick);
 }
 
 function initOdometers() {
