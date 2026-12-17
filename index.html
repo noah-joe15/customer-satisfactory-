@@ -83,17 +83,17 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#faf7ef,#f
   transition:transform .7s cubic-bezier(.22,.61,.36,1) .25s;
 }
 .stat-card.in::after{transform:scaleX(1)}
-.stat-card b{display:block;font-size:28px;color:var(--blue-dark);margin-bottom:4px;letter-spacing:-.5px;min-height:28px}
+.stat-card b{display:block;font-size:30px;font-weight:800;line-height:1;color:var(--blue-dark);margin-bottom:4px;letter-spacing:-.5px;min-height:30px}
 .stat-card span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 
 /* odometer internals */
-.odo{display:inline-flex;align-items:flex-end;justify-content:center;vertical-align:bottom}
+.odo{display:inline-flex;align-items:flex-end;justify-content:center;vertical-align:bottom;font-size:30px;font-weight:800;line-height:1}
 .odo-col{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:bottom}
 .odo-strip{display:flex;flex-direction:column;transition:transform 1s cubic-bezier(.22,.61,.36,1);will-change:transform}
-.odo-strip span{height:1em;line-height:1em;display:block}
-.odo-suffix{display:inline-block;opacity:0;transform:translateY(6px);transition:opacity .5s ease .5s,transform .5s ease .5s}
+.odo-strip span{height:1em;line-height:1em;display:block;font-size:30px;font-weight:800}
+.odo-suffix{display:inline-block;font-size:30px;font-weight:800;line-height:1;opacity:0;transform:translateY(6px);transition:opacity .5s ease .5s,transform .5s ease .5s}
 .stat-card.in .odo-suffix{opacity:1;transform:translateY(0)}
-.odo-text{display:inline-block;opacity:0;transform:translateY(10px);transition:opacity .6s ease .15s,transform .6s ease .15s}
+.odo-text{display:inline-block;font-size:30px;font-weight:800;line-height:1;opacity:0;transform:translateY(10px);transition:opacity .6s ease .15s,transform .6s ease .15s}
 .stat-card.in .odo-text{opacity:1;transform:translateY(0)}
 
 @media(prefers-reduced-motion:reduce){
