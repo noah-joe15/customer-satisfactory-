@@ -15,7 +15,7 @@
     <div class="fb-logo"><img src="tantrade-logo.png" alt="TANTRADE — Tanzania Trade Development Authority"></div>
     <div>
       <b>TANTRADE</b>
-      <span data-i18n="brandSub">Customer Service Satisfaction</span>
+      <span data-i18n="brandSub">Kuridhika kwa Huduma kwa Wateja</span>
     </div>
   </div>
   <div class="lang-toggle">
@@ -30,8 +30,8 @@
 
   <!-- STEP 1: PERSONAL INFO -->
   <div class="fb-card" id="stepPersonal">
-    <h1 data-i18n="formTitle">Tell us about yourself</h1>
-    <p class="fb-sub" data-i18n="formSub">Your feedback helps us improve our services.</p>
+    <h1 data-i18n="formTitle">Tuambie kuhusu wewe</h1>
+    <p class="fb-sub" data-i18n="formSub">Maoni yako yatasaidia kuboresha huduma zetu. Ushiriki ni wa hiari na hautaathiri huduma.</p>
     
     <div class="info-badges">
       <span class="info-badge">
@@ -39,7 +39,7 @@
           <circle cx="12" cy="12" r="10"/>
           <polyline points="12 6 12 12 16 14"/>
         </svg>
-        <b data-i18n="vizChip1">2 minutes</b>
+        <b data-i18n="vizChip1">Dakika 2</b>
       </span>
       <span class="info-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -47,42 +47,42 @@
           <line x1="2" y1="12" x2="22" y2="12"/>
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
-        <b data-i18n="vizChip2">English / Kiswahili</b>
+        <b data-i18n="vizChip2">Kiswahili / English</b>
       </span>
     </div>
 
     <div class="fb-grid">
-      <div class="fb-field"><label data-i18n="name">Full name</label><input id="fName" type="text" autocomplete="name"></div>
-      <div class="fb-field"><label data-i18n="phone">Phone number</label><input id="fPhone" type="tel" autocomplete="tel"></div>
-      <div class="fb-field"><label data-i18n="email">Email address</label><input id="fEmail" type="email" autocomplete="email"></div>
-      <div class="fb-field"><label data-i18n="gender">Gender</label>
+      <div class="fb-field"><label data-i18n="name">Jina kamili</label><input id="fName" type="text" autocomplete="name"></div>
+      <div class="fb-field"><label data-i18n="phone">Namba ya simu</label><input id="fPhone" type="tel" autocomplete="tel"></div>
+      <div class="fb-field"><label data-i18n="email">Barua pepe</label><input id="fEmail" type="email" autocomplete="email"></div>
+      <div class="fb-field"><label data-i18n="gender">Jinsia</label>
         <select id="fGender">
           <option value="">--</option>
-          <option value="Male" data-i18n="male">Male</option>
-          <option value="Female" data-i18n="female">Female</option>
+          <option value="Male" data-i18n="male">Mwanaume</option>
+          <option value="Female" data-i18n="female">Mwanamke</option>
         </select>
       </div>
-      <div class="fb-field"><label data-i18n="region">Region</label><select id="fRegion"><option value="">--</option></select></div>
-      <div class="fb-field"><label data-i18n="district">District</label><select id="fDistrict"><option value="">--</option></select></div>
+      <div class="fb-field"><label data-i18n="region">Mkoa</label><select id="fRegion"><option value="">--</option></select></div>
+      <div class="fb-field"><label data-i18n="district">Wilaya</label><select id="fDistrict"><option value="">--</option></select></div>
     </div>
-    <button class="fb-btn" onclick="goToQuestions()" data-i18n="next">Continue to questionnaire</button>
+    <button class="fb-btn" onclick="goToQuestions()" data-i18n="next">Endelea kwa maswali</button>
   </div>
 
   <!-- STEP 2: QUESTIONNAIRE -->
   <div class="fb-card hidden" id="stepQuestions">
     <div id="qWrap"></div>
     <div class="fb-nav">
-      <button class="fb-btn ghost" onclick="backToPersonal()" data-i18n="back">Back</button>
-      <button class="fb-btn" onclick="submitSurvey()" data-i18n="submit">Submit feedback</button>
+      <button class="fb-btn ghost" onclick="backToPersonal()" data-i18n="back">Rudi</button>
+      <button class="fb-btn" onclick="submitSurvey()" data-i18n="submit">Tuma maoni</button>
     </div>
   </div>
 
   <!-- STEP 3: DONE -->
   <div class="fb-card hidden" id="stepDone">
     <div class="done-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
-    <h1 data-i18n="thanksTitle">Thank you!</h1>
-    <p class="fb-sub" data-i18n="thanksMsg">Your feedback has been recorded successfully.</p>
-    <button class="fb-btn ghost" onclick="location.reload()" data-i18n="again">Submit another response</button>
+    <h1 data-i18n="thanksTitle">Asante!</h1>
+    <p class="fb-sub" data-i18n="thanksMsg">Maoni yako yamehifadhiwa kwa mafanikio.</p>
+    <button class="fb-btn ghost" onclick="location.reload()" data-i18n="again">Tuma maoni mengine</button>
   </div>
 
   </div>
