@@ -224,10 +224,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100v
       <span>Call Center Register</span>
     </div>
   </div>
-  <a href="feedback-admin.html" class="btn-back">Back to Dashboard</a>
+  <div style="display:flex;gap:8px;align-items:center">
+    <a href="feedback-admin.html" class="btn-back">Back to Dashboard</a>
+    <a href="#" class="btn-back" onclick="ccLogout();return false;">Logout</a>
+  </div>
 </header>
 
-<main class="cc-main">
+<main class="cc-main" id="ccMain" style="visibility:hidden">
 
   <!-- Summary Banner -->
   <div class="cc-summary">
@@ -918,8 +921,34 @@ function esc(s) {
   });
 }
 
-// Initialize on page load
-loadCalls();
+// ===== AUTH GATE =====
+// Data access is enforced server-side by RLS (staff-only on call_tickets);
+// this gate keeps unauthenticated visitors out of the UI as well.
+async function requireAuth() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) {
+    window.location.replace('feedback-admin.html');
+    return false;
+  }
+  return true;
+}
+
+async function ccLogout() {
+  await sb.auth.signOut();
+  window.location.replace('feedback-admin.html');
+}
+
+sb.auth.onAuthStateChange(function(event) {
+  if (event === 'SIGNED_OUT') window.location.replace('feedback-admin.html');
+});
+
+// Initialize on page load — only after the session is verified
+(async function() {
+  if (await requireAuth()) {
+    document.getElementById('ccMain').style.visibility = 'visible';
+    loadCalls();
+  }
+})();
 </script>
 </body>
 </html>
